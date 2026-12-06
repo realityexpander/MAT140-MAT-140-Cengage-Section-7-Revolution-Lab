@@ -37,7 +37,7 @@
 </section>
 <section class="stage">
 <nav><div class="tabs" id="scope"><button data-v="all">Full solid</button><button data-v="one">Slice only</button></div><div class="tabs" id="camera"><button data-v="3d">3D</button><button data-v="end">End view</button><button data-v="side">Side view</button></div></nav>
-<div class="scene" id="scene"><canvas id="model" aria-label="Interactive solid of revolution. Drag or use the arrow keys to rotate." tabindex="0"></canvas><div class="zoom"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button></div></div>
+<div class="scene" id="scene"><canvas id="model" aria-label="Interactive solid of revolution. Drag or use the arrow keys to rotate. The X, Y and Z arrows show the viewing orientation." tabindex="0"></canvas><div class="zoom"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button></div></div>
 <div class="legend"><span id="kind">Washer</span><span id="solidkey">Solid</span><span>Rotation axis</span></div><div class="hint">Drag to rotate · Scroll to zoom</div>
 <div class="sliders"><div><div class="row"><label for="position">Slice position</label><output id="pos"></output></div><input id="position" type="range" min="0" max="1000" value="500"></div>
 <div class="row"><button id="play">Play</button><div><div class="row"><label for="angle">Revolution</label><output id="degrees">360°</output></div><input id="angle" type="range" min="0" max="360" value="360"></div></div></div>
@@ -55,6 +55,7 @@
 <footer>Angles use radians in equations. Volumes are numerical estimates in cubic units. The sweep control changes the animation only.<br>Copyright 2026 Chris Athanas - Link to <a href="https://github.com/realityexpander/MAT140-MAT-140-Cengage-Section-7-Revolution-Lab">Source</a></footer>
 </main>
 <dialog id="guide"><div class="row"><h2>Equation input guide</h2><button id="close">Close</button></div>
+<p><b>3D orientation.</b> The X, Y and Z arrows turn with the model. The farthest parts of the solid are shaded 20% darker than the nearest parts. Dashed arrows recede. A dot inside a circle points toward you and a cross points away.</p>
 <p><b>2D navigation.</b> Choose Slice to move the yellow slice, or Pan to drag the graph. Shift-drag pans in either mode. Select Both, X only, or Y only before using +, −, the scroll wheel or a two-finger pinch. The wheel zooms around the pointer. Fit restores equal unit lengths and centers the region and axis. These controls leave the 3D model and volume unchanged.</p>
 <p><b>Boundary curves.</b> Enter two explicit functions in either order. For vertical slices, use <code>y=x^2</code> and <code>y=sqrt(x)</code> or just their right sides. For horizontal slices, enter functions of y. Use one continuous interval at a time.</p>
 <p><b>Limits and offset.</b> Enter numbers or constant expressions such as <code>-3/2</code>, <code>sqrt(2)</code> and <code>pi/2</code>. For the x-axis set y = 0. For the y-axis set x = 0.</p>
@@ -285,6 +286,85 @@ function graph(d,z){
  }
 }
 let yaw=-.76,pitch=.29,zoom=1,scope='all',view='3d';
+// Camera-space depth increases toward the viewer. Keep the original alpha
+// so the far wall stays transparent and the selected slice remains visible.
+function depthColor(hex,level){
+ const f=.8+.2*clamp(level,0,1);
+ const n=parseInt(hex.slice(1,7),16);
+ return 'rgba('+Math.round((n>>16)*f)+','+Math.round((n>>8&255)*f)+','+
+   Math.round((n&255)*f)+','+(hex.length===9?parseInt(hex.slice(7),16)/255:1)+')'
+}
+function depthSpan(pairs,hor,A,B,C,D,sweep){
+ // A point's depth along a revolution is a constant plus a sinusoid.
+ // Its extremes occur at either end of the sweep or at a turning point.
+ const axial=hor?C*B:D,cosine=hor?D:C*B,sine=C*A;
+ let lo=cosine,hi=cosine;
+ const end=cosine*Math.cos(sweep)+sine*Math.sin(sweep);
+ lo=min(lo,end);hi=max(hi,end);
+ let angle=Math.atan2(sine,cosine);
+ for(let i=-1;i<=3;i++){
+  let t=angle+i*PI;
+  if(t>=0&&t<=sweep){
+   let v=cosine*Math.cos(t)+sine*Math.sin(t);
+   lo=min(lo,v);hi=max(hi,v)
+  }
+ }
+ let back=Infinity,front=-Infinity;
+ for(let pair of pairs)for(let [u,b] of pair){
+  let d=axial*u;back=min(back,d+b*lo,d+b*hi);front=max(front,d+b*lo,d+b*hi)
+ }
+ let span=front-back;
+ return span>1e-12*max(abs(front),abs(back),Number.MIN_VALUE)?
+   depth=>clamp((depth-back)/span,0,1):()=>1
+}
+function orientation(c,w,h,A,B,C,D){
+ // Use the very same camera basis as the projection of the solid.
+ const axes=[
+  {label:'X',x:A,y:D*B,z:C*B,color:'#ffd450'},
+  {label:'Y',x:0,y:-C,z:D,color:'#76ceff'},
+  {label:'Z',x:-B,y:D*A,z:C*A,color:'#f6fbff'}
+ ].sort((a,b)=>a.z-b.z);
+ const size=clamp(min(w,h)*.145,42,58),cx=size+9,cy=size+9,len=size*.64;
+ c.save();c.translate(cx,cy);
+ point(c,[0,0],'#071a33e3',size);
+ c.beginPath();c.arc(0,0,size,0,tau);c.strokeStyle='#87baff42';c.lineWidth=1;c.stroke();
+ let labels=[],facing=null;
+ for(let a of axes){
+  let n=Math.hypot(a.x,a.y),x=len*a.x,y=len*a.y;
+  let ink=depthColor(a.color,(1+a.z)/2);
+  if(n<.17){facing={...a,ink};continue}
+  let u=a.x/n,v=a.y/n;
+  let grad=c.createLinearGradient(0,0,x,y);
+  grad.addColorStop(0,depthColor(a.color,.5));grad.addColorStop(1,ink);
+  // Receding vectors also have a dashed shaft, useful in edge-on views.
+  let tip=min(8,n*len*.48),wing=tip*.51;
+  path(c,[[0,0],[x-u*tip*.7,y-v*tip*.7]],grad,2.5,'',a.z<-.15?[4,3]:[]);
+  path(c,[[x,y],[x-u*tip-v*wing,y-v*tip+u*wing],[x-u*tip+v*wing,y-v*tip-u*wing]],null,0,ink);
+  labels.push({label:a.label,ink,x:u*(len*n+10),y:v*(len*n+10),u,v})
+ }
+ // Separate labels if two vectors project almost onto each other.
+ for(let i=0;i<labels.length;i++)for(let j=i+1;j<labels.length;j++){
+  let a=labels[i],b=labels[j],dist=Math.hypot(a.x-b.x,a.y-b.y);
+  if(dist>=18)continue;
+  let side=(a.u*b.v-a.v*b.u)>=0?1:-1;
+  let step=(19-dist)*side/2;
+  a.x+=a.v*step;a.y-=a.u*step;b.x-=b.v*step;b.y+=b.u*step
+ }
+ for(let a of labels)text(c,a.x,a.y,a.label,a.ink,13);
+ if(facing){
+  // End-on arrows are a dot toward the viewer or a cross away.
+  const color=facing.ink;
+  point(c,[0,0],color,7);point(c,[0,0],'#0b2141',5.4);
+  if(facing.z>0)point(c,[0,0],color,2.4);
+  else for(let sign of [-1,1])path(c,[[-2.6,-sign*2.6],[2.6,sign*2.6]],color,1.6);
+  let pos=[[-13,14],[13,14],[-13,-14],[13,-14]].sort((p,q)=>{
+   const score=([x,y])=>max(...labels.map(a=>x*a.u+y*a.v));
+   return score(p)-score(q)
+  })[0];
+  text(c,...pos,facing.label,color,13)
+ }else point(c,[0,0],'#eff6ff',3.1);
+ c.restore()
+}
 function model(d,z){
  let [c,w,h]=setup($('model'));
  if(!d){text(c,w/2,h/2,'Check the equation inputs','#bfd6f4',16);return}
@@ -304,7 +384,53 @@ function model(d,z){
   return [w/2+scale*(A*X-B*Z),h/2-scale*(C*Y-D*depth),D*Y+C*depth]
  };
  let steps=max(1,Math.ceil(T*16)),circle=(u,b)=>Array.from({length:steps+1},(_,i)=>P(u,b,T*i/steps));
- let line=(p,col,width=1,fill='',dash=[])=>path(c,p,col,width,fill,dash);
+ const pairs=one?[ends(z)]:rows.map(ends);
+ const level=depthSpan(pairs.map(pair=>pair.map(([u,b])=>[u-mid,b])),hor,A,B,C,D,T);
+ function tint(hex,points){
+  let back=points[0],front=back;
+  for(let p of points){if(p[2]<back[2])back=p;if(p[2]>front[2])front=p}
+  const l=level(back[2]),r=level(front[2]);
+  if(r-l<.01)return depthColor(hex,(l+r)/2);
+  let vx=front[0]-back[0],vy=front[1]-back[1];
+  if(vx*vx+vy*vy<.01)return depthColor(hex,r);
+  // Recover the projected depth gradient on flat faces, including washers.
+  // For a nonplanar strip, interpolate along the line of depth extrema.
+  if(points.length>2){
+   let m=back,det=0;
+   for(let p of points){
+    let area=vx*(p[1]-back[1])-vy*(p[0]-back[0]);
+    if(abs(area)>abs(det)){det=area;m=p}
+   }
+   if(abs(det)>.5){
+    let dz=(m[2]-back[2])/(front[2]-back[2]);
+    let gx=(m[1]-back[1]-vy*dz)/det,gy=(vx*dz-m[0]+back[0])/det;
+    let g2=gx*gx+gy*gy;
+    if(g2>0&&points.every(p=>abs((p[0]-back[0])*gx+(p[1]-back[1])*gy-(p[2]-back[2])/(front[2]-back[2]))<.015)){
+     vx=gx/g2;vy=gy/g2
+    }
+   }
+  }
+  let grad=c.createLinearGradient(back[0],back[1],back[0]+vx,back[1]+vy);
+  grad.addColorStop(0,depthColor(hex,l));grad.addColorStop(1,depthColor(hex,r));return grad
+ }
+ function line(p,col,width=1,fill='',dash=[]){
+  if(fill)path(c,p,null,0,tint(fill,p));
+  if(!col)return;
+  if(col===white||col==='#e2f2ff'){path(c,p,col,width,'',dash);return}
+  // Split curves at depth reversals so back and front arcs can overlap.
+  let start=0,dir=0;
+  for(let j=1;j<p.length;j++){
+   let diff=p[j][2]-p[j-1][2];
+   if(abs(diff)<unit*1e-12)continue;
+   if(diff*dir<0){
+    let part=p.slice(start,j);
+    path(c,part,tint(col,part),width);start=j-1
+   }
+   dir=diff
+  }
+  let tail=start?p.slice(start):p;
+  path(c,tail,tint(col,tail),width,'',dash)
+ }
  let yellow='#ffda4b',white='#f5fbff',blue='#7ac7ff';
  function ends(q){
   if(shell)return [[q.l,q.t-k],[q.u,q.t-k]];
@@ -320,7 +446,7 @@ function model(d,z){
   line([p[0],q[0]],stroke,width);if(T<tau)line([p.at(-1),q.at(-1)],stroke,width)
  }
  if(!one){
-  let pairs=rows.map(ends),f=pairs.map(q=>q[0]),g=pairs.map(q=>q[1]);
+  let f=pairs.map(q=>q[0]),g=pairs.map(q=>q[1]);
   function face(t){let p=f.map(q=>P(...q,t)),q=g.map(q=>P(...q,t));line([...p,...q.reverse(),p[0]],'#7ac7ffab',1.4,'#3c98ff42')}
   if(T>0){
    // Translucent revolved boundary sheets with a sparse coordinate mesh.
@@ -347,10 +473,11 @@ function model(d,z){
  }else swept(e1,e2,shell?'#ffbf2099':'#ffcb2bd9',yellow,2.2);
  if(shell&&T>0)for(let i=1;i<20;i++)line([P(...e1,T*i/20),P(...e2,T*i/20)],'#ffe78d70',1);
  line([P(...e1,0),P(...e2,0)],yellow,4.5);
- line([center,near],white,2.3,'',[4,4]);point(c,center,white,4);point(c,near,yellow,3);
+ line([center,near],white,2.3,'',[4,4]);point(c,center,white,4);point(c,near,depthColor(yellow,level(near[2])),3);
  let dx=near[0]-center[0],dy=near[1]-center[1];
  if(Math.hypot(dx,dy)>24)tag(c,center[0]+dx/2+(abs(dy)>abs(dx)?37:0),center[1]+dy/2+(abs(dy)>abs(dx)?0:-18),'r = '+num(z.r),white,'#071b36ee',w,h);
- tag(c,center[0]+(hor?0:-39),center[1]+(hor?(dy<0?23:-23):0),d.dep+' = '+num(k),white,'#071b36e8',w,h)
+ tag(c,center[0]+(hor?0:-39),center[1]+(hor?(dy<0?23:-23):0),d.dep+' = '+num(k),white,'#071b36e8',w,h);
+ orientation(c,w,h,A,B,C,D)
 }
 // Each preset includes the same region written with vertical and horizontal slices.
 const examples=[
@@ -440,7 +567,12 @@ function integral(d){
  let mult='';if(coeff!==null){
   for(let q=1;q<=1000;q++){let p=Math.round(coeff*q);if((p||coeff===0)&&abs(p/q-coeff)<1e-8*max(1,coeff)&&q<201){mult='≈ '+(p===0?'0':(p===1?'':p)+'π'+(q===1?'':' / '+q));break}}
  }
- $('multiple').textContent=coeff===null?'Check setup':mult||'Cubic units'
+ // coeff is V / π before rounding the displayed volume.
+ if(coeff!==null&&!mult){
+  let decimal=coeff<.0001||coeff>=1e10?coeff.toExponential(4):coeff.toFixed(4);
+  mult='≈ '+decimal+'*π'
+ }
+ $('multiple').textContent=coeff===null?'Check setup':mult
 }
 function camera(v){view=v;yaw=v==='end'?(axis==='x'?PI/2:0):v==='side'?0:-.76;pitch=v==='end'?(axis==='y'?PI/2:0):v==='side'?0:.32;zoom=1;press('camera',view);render()}
 function load(i){
