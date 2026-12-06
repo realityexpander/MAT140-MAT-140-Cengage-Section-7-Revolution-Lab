@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revolution Lab · MAT 140</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f8;color:#122a46;font:16px/1.4 system-ui,-apple-system,sans-serif;--b:#165bc2;--line:#d7e1ee;--muted:#506680}main{max-width:1560px;margin:auto;padding:20px 2.4vw}header,.row,nav,.pair,.tools,.legend{display:flex;align-items:center;gap:10px}header,.row,nav{justify-content:space-between}header{margin-bottom:18px}h1,h2,h3,p{margin:0}h1{font-size:26px;letter-spacing:-1px}h2{font-size:18px;letter-spacing:-.4px}small,.meta{font-size:13px;color:var(--muted)}.brand{display:flex;align-items:center;gap:12px}.brand svg{width:48px}.brand small{font-weight:650;letter-spacing:1.4px;font-size:12px;color:#315f9a}.tools{flex-wrap:wrap}button,select,input{font:inherit;color:inherit;min-width:0}button,select,.entry,input[type=text]{background:white;border:1px solid #c4d1e1;border-radius:8px}button,select{font-size:14px;font-weight:600;padding:9px 12px;cursor:pointer}button:hover,select:hover{border-color:#377ed9}select{appearance:none;padding-right:32px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10'%3E%3Cpath fill='none' stroke='%23244468' stroke-width='2' d='M2 2l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center}button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid #67aaff;outline-offset:2px}.grid{display:grid;grid-template-columns:292px minmax(0,1fr) 298px;gap:16px}.panel,.stage{border-radius:16px;border:1px solid var(--line);background:#fff;min-width:0}.panel{padding:18px}.setup{display:flex;flex-direction:column;gap:15px}.group{display:grid;gap:7px}.caption,label{font-size:14px;font-weight:620;display:block}.tabs{display:flex;gap:3px;padding:3px;background:#ebf1f8;border-radius:9px}.tabs button{flex:1;padding:7px 6px;background:none;border:none;color:#415875;border-radius:7px}.tabs button[aria-pressed=true]{background:#175abb;color:white}.pair>*{flex:1;min-width:0}.pair{align-items:flex-start}input[type=text]{display:block;width:100%;padding:8px 10px;font:17px Georgia,serif;line-height:1.35}label input[type=text]{margin-top:5px}.entry{display:flex;align-items:center;overflow:hidden;padding-left:10px;gap:4px;background:#f6f9fe}.entry span{font:italic 17px Georgia;white-space:nowrap;color:#245596}.entry input[type=text]{border:0;border-left:1px solid var(--line);border-radius:0;margin:0}.entry:focus-within{outline:2px solid #488ee5}.entry input:focus{outline:none}.muted{font-size:14px;color:var(--muted)}.rule{height:1px;background:var(--line)}.smallbtn{font-size:13px;padding:4px 9px;color:#174ea1}.stage{background:#081b35;color:#edf6ff;overflow:hidden;display:flex;flex-direction:column;border:none;min-height:570px}.stage nav{flex-wrap:wrap;padding:16px;gap:8px}.stage .tabs{background:#183452}.stage button{color:#d2e7ff;font-size:14px;white-space:nowrap;background:#183452;border-color:#305172}.stage .tabs button{padding:6px 10px}.stage .tabs button[aria-pressed=true]{background:#e1efff;color:#102744}.scene{flex:1;min-height:325px;position:relative;background:radial-gradient(ellipse,#133962,transparent 71%)}canvas{display:block;width:100%;touch-action:none}#model{position:absolute;height:100%;cursor:grab}#model:active{cursor:grabbing}.zoom{position:absolute;right:15px;bottom:10px;display:grid;gap:5px}.zoom button{font-size:20px;padding:2px 10px}.legend{justify-content:center;flex-wrap:wrap;gap:17px;color:#d6e6f8;font-size:13px;margin:10px 0}.legend span:before{content:'';display:inline-block;width:10px;height:10px;border-radius:2px;background:#ffcf36;margin-right:6px}.legend span+span:before{background:#57adff}.legend span:last-child:before{width:18px;height:0;border-top:2px dashed white;vertical-align:middle}.legend span[hidden]{display:none}.hint{text-align:center;color:#acc4e1;font-size:13px;padding-bottom:13px}.sliders{border-top:1px solid #2b4566;padding:14px 20px 17px;display:grid;gap:11px}.sliders output{color:#ffda5d;font-variant-numeric:tabular-nums;font-size:15px;font-weight:680}.sliders input{width:100%;margin:0;accent-color:#ffcf3a;cursor:pointer;height:23px}.sliders .row{gap:14px}.sliders .row>div{flex:1}#play{background:#ffcf3a;color:#12263c;border:none;min-width:84px}.results{display:flex;flex-direction:column;gap:12px}#graph{height:228px;cursor:crosshair}.metrics{display:grid;gap:10px}.metric{border-left:3px solid #205dbb;padding-left:10px;overflow-wrap:anywhere}.metric:last-child{border-color:#d9a600}.metric b{font-size:14px;color:#405975}.metric div{font:19px/1.5 Georgia,serif;margin-top:1px}.callout{background:#edf5ff;padding:12px;border-radius:10px;color:#1b4679;font-size:14px}.bottom{margin-top:16px;display:grid;grid-template-columns:1fr auto;gap:22px;align-items:center}.bottom>div{min-width:0}#integral{overflow-x:auto;padding:9px 2px;font-size:21px}math{font-family:'Cambria Math','STIX Two Math','Latin Modern Math',serif}.value{border-left:1px solid var(--line);padding:0 16px 0 26px}.value strong{display:block;font:700 27px Georgia;color:#154f9e;margin:4px 0}.value small{display:block}.warn{padding:12px;background:#fff1ca;color:#563a00;border:1px solid #e4c05a;border-radius:10px;font-size:14px;overflow-wrap:anywhere}.warn button{margin-top:9px;display:block}#notice{margin-bottom:12px}dialog{border:none;border-radius:18px;padding:24px;max-width:min(560px,94vw);color:inherit}dialog::backdrop{background:#06162db5}dialog p{margin:13px 0;font-size:15px}code{font-size:14px;color:#104f9d;overflow-wrap:anywhere}footer{padding:14px 3px;font-size:13px;color:var(--muted)}[hidden]{display:none!important}
+@media(min-width:1450px){.grid{grid-template-columns:315px minmax(0,1fr) 330px}#graph{height:260px}}
+@media(max-width:1160px){.grid{grid-template-columns:265px minmax(0,1fr) 260px;gap:10px}.panel{padding:14px}main{padding:15px}.stage nav{padding:12px}.stage .tabs button{padding:6px}.legend{gap:10px}}
+@media(max-width:995px){.grid{grid-template-columns:280px minmax(0,1fr)}.results{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;align-items:center}.results .rule{display:none}.results>div:first-child{grid-row:1/4}.tools{gap:5px}header{flex-wrap:wrap}.value{padding:0 5px 0 15px}}
+@media(max-width:730px){.grid,.results,.bottom{display:flex;flex-direction:column;align-items:stretch}.stage{min-height:510px;order:-1}.scene{min-height:280px}.stage nav{gap:6px}.sliders{padding:11px 14px}.tools{width:100%}.tools select{flex:1;width:100px}.tools button{padding:8px}.value{padding:13px 0 0;border-top:1px solid var(--line);border-left:0}main{padding:11px}header{margin-bottom:12px}.brand svg{width:40px}h1{font-size:23px}.setup{gap:12px}.hint{padding-bottom:9px}.bottom{gap:12px}.results{gap:12px}.stage .tabs button{font-size:13px}.stage nav{padding:10px}.legend{font-size:12px}}
+ .stage .tabs button{flex:0 0 auto}.setup{gap:12px}.group{gap:6px}.setup .callout{margin-top:auto}#offsetslide{width:100%;margin:0;accent-color:var(--b);cursor:pointer}.stage .tabs{max-width:100%}.metrics{min-width:0}.metric{min-width:0}#notice button{display:inline-block;margin:4px 0 4px 12px}#notice{position:relative}.value{min-width:180px}.entry span{flex-shrink:0}#axisnote{font-size:13px}.stage .tabs button{padding:6px 9px}#graph{height:237px}.results{gap:16px}
+@media(max-width:1110px){.stage .tabs button{padding:6px 8px}.stage nav{justify-content:center}.setup{gap:10px}}@media(max-width:730px){.stage .tabs button{padding:6px 7px}.stage nav{justify-content:space-around}.stage{min-height:545px}#notice{position:sticky;top:0;z-index:4}}
+.plotbox{min-width:0}.plotbar{display:flex;align-items:center;gap:7px;margin-top:8px}.plotbar .tabs{flex:1;min-width:0}.plotbar .tabs button,.plotbar>button{padding:5px 7px;font-size:14px;line-height:20px}.plotbar .tabs button{flex:auto}.plotbar>button{min-width:32px}.plotbar .inc{padding:4px 6px;font-size:19px;line-height:22px}.plotbar .fit{min-width:54px}.plotbar button:disabled{opacity:.48;cursor:default}.zoomread{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;color:#3a577b;font-size:13px;margin:7px 0 0}.plothelp{font-size:13px;color:#4b6481;margin-top:5px}.results{gap:12px}#graph{margin-top:8px;border:1px solid #e1e9f3;border-radius:8px;background:#fcfdff;outline-offset:0}#graph.panning{cursor:grab}#graph.dragging{cursor:grabbing}.plotbar .tabs button:hover:not([aria-pressed=true]){background:#d9e7fb}.plotbar button:focus-visible{z-index:1}
+@media(max-width:1170px){.plotbar{gap:4px}.plotbar .tabs button{padding:5px}.plotbar .inc{min-width:30px}}
+@media(max-width:730px){#graph{height:300px}.plotbar .tabs button,.plotbar>button{padding:8px}.plotbar .inc{min-width:40px}}
+</style></head>
+<body><main>
+<header><div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#0b284b"/><g fill="none" stroke-width="2.6" transform="rotate(-24 24 24)"><ellipse cx="17" cy="24" rx="9" ry="16" stroke="#67b7ff"/><ellipse cx="24" cy="24" rx="9" ry="16" stroke="#ffd043"/><ellipse cx="31" cy="24" rx="9" ry="16" stroke="#67b7ff"/></g></svg><div><small>MAT 140 &nbsp; / &nbsp; CALCULUS I - Cengage Section 7 - Midlands Technical College</small><h1>Revolution Lab</h1></div></div>
+<div class="tools"><select id="examples" aria-label="Load an example"><option value="" disabled>Load example</option><option value="0">Original · Triangle</option><option value="1">Disk · Square root</option><option value="2">Shell · Parabola</option><option value="3">Washer · Two curves</option><option value="4">Shell · Offset axis</option><option value="5">Disk · Sphere</option><option value="custom" hidden>Custom problem</option></select><button id="help">Input guide</button><button id="reset">Reset</button></div></header>
+<div id="notice" class="warn" role="status" hidden></div>
+<div class="grid">
+<section class="panel setup">
+<h2>Problem setup</h2>
+<div class="group"><div class="caption">Method</div><div class="tabs" id="methods"><button data-v="washer">Washer</button><button data-v="disk">Disk</button><button data-v="shell">Shell</button></div></div>
+<div class="group"><div class="row"><div class="caption">Rotation axis</div><button id="zero" class="smallbtn">Zero offset</button></div><div class="tabs" id="axes"><button data-v="x">X-axis</button><button data-v="y">Y-axis</button></div>
+<label class="entry"><span id="axislabel">y =</span><input id="offset" aria-label="Axis coordinate or offset" type="text" value="3"></label>
+<input type="range" min="-5" max="5" step=".05" id="offsetslide" aria-label="Adjust rotation axis">
+<div id="axisnote" class="meta"></div></div>
+<div class="rule"></div>
+<div class="group"><div class="row"><div class="caption">Define by</div><select id="inputmode" aria-label="Input mode"><option value="curves">Boundary curves</option><option value="direct">Radii</option></select></div>
+<label class="entry"><span id="la"></span><input id="f" type="text" aria-label="First boundary or outer radius"></label>
+<label class="entry" id="second"><span id="lb"></span><input id="g" type="text" aria-label="Second boundary or inner radius"></label>
+<label class="entry" id="radiusrow" hidden><span id="radiuslabel"></span><input id="radius" type="text" placeholder="Auto" aria-label="Optional shell radius"></label>
+<div id="dirbox" hidden><label for="sign">Draw region</label><select id="sign" style="width:100%"><option value="-1">Below axis</option><option value="1">Above axis</option></select></div>
+<div class="meta" id="curvehelp"></div></div>
+<div class="group"><div class="caption" id="limits">Integration limits</div><div class="pair"><label>Lower<input id="lo" type="text"></label><label>Upper<input id="hi" type="text"></label></div></div>
+<div class="callout" id="direction"></div>
+</section>
+<section class="stage">
+<nav><div class="tabs" id="scope"><button data-v="all">Full solid</button><button data-v="one">Slice only</button></div><div class="tabs" id="camera"><button data-v="3d">3D</button><button data-v="end">End view</button><button data-v="side">Side view</button></div></nav>
+<div class="scene" id="scene"><canvas id="model" aria-label="Interactive solid of revolution. Drag or use the arrow keys to rotate." tabindex="0"></canvas><div class="zoom"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button></div></div>
+<div class="legend"><span id="kind">Washer</span><span id="solidkey">Solid</span><span>Rotation axis</span></div><div class="hint">Drag to rotate · Scroll to zoom</div>
+<div class="sliders"><div><div class="row"><label for="position">Slice position</label><output id="pos"></output></div><input id="position" type="range" min="0" max="1000" value="500"></div>
+<div class="row"><button id="play">Play</button><div><div class="row"><label for="angle">Revolution</label><output id="degrees">360°</output></div><input id="angle" type="range" min="0" max="360" value="360"></div></div></div>
+</section>
+<section class="panel results"><div class="plotbox"><div class="row"><h2>2D region</h2><span id="diff" class="meta"></span></div>
+<div class="plotbar"><div class="tabs" role="group" aria-label="Graph drag action" id="dragMode"><button data-v="slice">Slice</button><button data-v="pan">Pan</button></div><button class="fit" id="fit2d" title="Fit region and rotation axis">Fit</button></div>
+<canvas id="graph" tabindex="0" aria-label="2D region. Drag the slice or pan. Use arrow keys to pan, plus and minus to zoom, and Home to fit." aria-describedby="plothelp"></canvas>
+<div class="plotbar"><div class="tabs" role="group" aria-label="Axes to zoom" id="scaleMode"><button data-v="both">Both</button><button data-v="x">X only</button><button data-v="y">Y only</button></div>
+<button id="out2d" class="inc" aria-label="Zoom out on 2D graph">−</button><button id="in2d" class="inc" aria-label="Zoom in on 2D graph">+</button></div>
+<div class="zoomread"><span>X scale <b id="scaleX">100%</b></span><span>Y scale <b id="scaleY">100%</b></span></div>
+<div id="plothelp" class="plothelp"></div></div>
+<div class="rule"></div><div class="metrics" id="metrics"></div><div class="callout" id="explain"></div>
+</section></div>
+<section class="panel bottom"><div><h2>Volume integral</h2><div id="integral"></div><div id="rule" class="muted"></div></div><div class="value"><div class="caption">Full revolution</div><strong id="volume"></strong><small id="multiple"></small></div></section>
+<footer>Angles use radians in equations. Volumes are numerical estimates in cubic units. The sweep control changes the animation only.<br>Copyright 2026 Chris Athanas - Link to <a href="https://github.com/realityexpander/MAT140-MAT-140-Cengage-Section-7-Revolution-Lab">Source</a></footer>
+</main>
+<dialog id="guide"><div class="row"><h2>Equation input guide</h2><button id="close">Close</button></div>
+<p><b>2D navigation.</b> Choose Slice to move the yellow slice, or Pan to drag the graph. Shift-drag pans in either mode. Select Both, X only, or Y only before using +, −, the scroll wheel or a two-finger pinch. The wheel zooms around the pointer. Fit restores equal unit lengths and centers the region and axis. These controls leave the 3D model and volume unchanged.</p>
+<p><b>Boundary curves.</b> Enter two explicit functions in either order. For vertical slices, use <code>y=x^2</code> and <code>y=sqrt(x)</code> or just their right sides. For horizontal slices, enter functions of y. Use one continuous interval at a time.</p>
+<p><b>Limits and offset.</b> Enter numbers or constant expressions such as <code>-3/2</code>, <code>sqrt(2)</code> and <code>pi/2</code>. For the x-axis set y = 0. For the y-axis set x = 0.</p>
+<p><b>Direct formulas.</b> Enter R and r as nonnegative distances. A disk always has r = 0. Changing the offset translates a region defined by fixed radii. Shells use the distance to the axis and a height. Enter the shell height and its starting coordinate along the axis. Leave r on Auto or enter a formula equivalent to the distance from the axis, such as <code>3-y</code> for y ≤ 3 about y = 3.</p>
+<p><b>Notation.</b> Use <code>+ - * / ^</code>, parentheses, <code>2x</code>, <code>pi</code>, <code>e</code>, <code>sqrt</code>, <code>cbrt</code>, <code>root(x,3)</code>, <code>abs</code>, <code>exp</code>, <code>ln</code>, <code>log</code> (base 10), <code>sin cos tan sec csc cot asin acos atan</code>, <code>min</code> and <code>max</code>. Use parentheses for function arguments and denominators. Use cbrt for negative cube roots.</p>
+<p><b>Switching methods.</b> Built-in examples include both slice directions. Custom equations must be rewritten when the variable changes. Split curves with multiple branches into suitable intervals. If shells cross the axis, use perpendicular slices to avoid overlap.</p>
+<p><b>Numerical limits.</b> Use finite, continuous functions. Sampling cannot reliably detect every discontinuity or very rapid oscillation. Split difficult integrals and check the graph.</p></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), PI=Math.PI, tau=2*PI, abs=Math.abs, min=Math.min,max=Math.max, clamp=(x,l,h)=>max(l,min(h,x)),num=n=>Number(n.toPrecision(7)).toString(),fail=s=>{throw Error(s)};
+const fun={sqrt:Math.sqrt,cbrt:Math.cbrt,abs,ln:Math.log,log:Math.log10,exp:Math.exp,sin:Math.sin,cos:Math.cos,tan:Math.tan,asin:Math.asin,acos:Math.acos,atan:Math.atan,sec:t=>1/Math.cos(t),csc:t=>1/Math.sin(t),cot:t=>1/Math.tan(t),min,max,root:(x,n)=>n===0?NaN:x<0&&Number.isInteger(n)&&n%2!==0?-((-x)**(1/n)):x**(1/n)};
+const op={'+':(a,b)=>a+b,'-':(a,b)=>a-b,'*':(a,b)=>a*b,'/':(a,b)=>a/b,'^':(a,b)=>a**b};
+function parse(raw,variable='',lhs=''){
+ let src=raw.trim().replaceAll('π','pi').replaceAll('√','sqrt').replace(/[−–]/g,'-').replace(/[·×⋅]/g,'*').replace(/÷/g,'/').replaceAll('²','^2').replaceAll('³','^3').replaceAll('**','^').replace(/\s+/g,'');
+ if(src.includes('=')){let i=src.indexOf('=');if(!lhs||![lhs,lhs+'('+variable+')'].includes(src.slice(0,i)))fail('Expected '+(lhs?lhs+' = …':'an expression without an equals sign')+'.');src=src.slice(i+1)}
+ if(!src||src.length>200)fail('Enter an expression with 1–200 characters.');
+ src=src.toLowerCase();
+ let tokens=src.match(/(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?|sqrt|cbrt|root|exp|sin|cos|tan|asin|acos|atan|csc|sec|cot|abs|ln|log|min|max|pi|./g),i=0;
+ function atom(){
+  let z=tokens[i++];
+  if(z==='-'||z==='+'){let f=expr(3);return z==='-'?t=>-f(t):f}
+  if(z==='('){let a=expr(0);if(tokens[i++]!==')')fail('Check parentheses.');return a}
+  if(z==='x'||z==='y'){if(z!==variable)fail(variable?'Use '+variable+' as the independent variable.':'Enter a constant here.');return t=>t}
+  if(z==='pi')return ()=>PI;if(z==='e')return ()=>Math.E;
+  if(z&&/^\d|^\./.test(z)&&Number.isFinite(+z))return ()=>+z;
+  if(Object.hasOwn(fun,z)){
+   if(tokens[i++]!=='(')fail('Use '+z+'(…) with parentheses.');
+   let a=expr(0),b;if(['root','min','max'].includes(z)){if(tokens[i++]!==',')fail(z+' needs two arguments.');b=expr(0)}
+   if(tokens[i++]!==')')fail('Check the arguments of '+z+'.');
+   return b?t=>fun[z](a(t),b(t)):t=>fun[z](a(t));
+  }
+  fail(z?'Unrecognized term “'+z+'”. See Input guide.':'Incomplete expression.');
+ }
+ function expr(p){
+  let a=atom();
+  while(i<tokens.length){
+   let z=tokens[i];if(z===')'||z===',')break;
+   let imp=!Object.hasOwn(op,z);if(imp){if(/^\d|^\./.test(z))fail('Insert a multiplication sign between numbers.');z='*'}
+   let q=z==='^'?4:z==='*'||z==='/'?2:1;if(q<p)break;
+   if(!imp)i++;
+   let b=expr(q+(z==='^'?0:1)),f=a;a=t=>op[z](f(t),b(t))
+  }return a
+ }
+ let f=expr(0);if(i!==tokens.length)fail('Unexpected '+tokens[i]+'.');f.src=src;return f
+}
+function read(text,v,lhs,name){try{return parse(text,v,lhs)}catch(e){fail(name+' — '+e.message)}}
+const clean=s=>s.replaceAll('pi','π').replaceAll('*','·').replaceAll('-','−').replace(/\^2(?![.\d^])/g,'²').replace(/\^3(?![.\d^])/g,'³');
+const wrap=s=>/^(?:[xy]|pi|\d+(?:\.\d+)?)$/.test(s)?s:'('+s+')';
+const sub=(a,b)=>b==='0'?a:a===b?'0':wrap(a)+' - '+wrap(b);
+function calculate(o){
+ let {method:m,axis,mode}=o,shell=m==='shell',direct=mode==='direct',v=shell?(axis==='x'?'y':'x'):axis,w=v==='x'?'y':'x',dep=axis==='x'?'y':'x';
+ function constant(src,id,name){let f=read(src,'',id,name),n=f();if(!Number.isFinite(n))fail(name+' must be finite.');return [n,f.src]}
+ let [k,K]=constant(o.offset,dep,'Axis'),[lo,L]=constant(o.lo,v,'Lower limit'),[hi,H]=constant(o.hi,v,'Upper limit');
+ if(!(hi>lo)||!Number.isFinite(hi-lo))fail('The upper limit must exceed the lower limit.');
+ let f=read(o.f,v,direct?(shell?'h':'R'):w,direct?(shell?'Height':'Outer radius'):'First curve');
+ let g=direct&&m==='disk'?parse('0'):read(o.g,v,direct?(shell?axis:'r'):w,direct?(shell?'Starting coordinate':'Inner radius'):'Second curve');
+ let radius=shell&&direct&&o.radius?.trim()?read(o.radius,v,'r','Shell radius'):null;
+ let err=t=>' at '+v+' = '+num(t)+'.',diskGap=false;
+ let across=shell&&lo<k&&hi>k;
+ function sample(t){
+  let a=f(t),b=g(t);
+  if(!Number.isFinite(a)||!Number.isFinite(b))fail('Undefined curve'+err(t)+' Check its domain and limits.');
+  let eps=32*Number.EPSILON*max(abs(a),abs(b),abs(k),1e-30);
+  if(direct){
+   if(a < -eps || (!shell&&b < -eps))fail((shell?'Height':'Radii')+' cannot be negative'+err(t));
+   if(!shell&&a+eps<b)fail('The outer radius R is smaller than r'+err(t));
+   if(shell){a=b+max(0,a)}else{a=k+o.sign*max(0,a);b=k+o.sign*max(0,b)}
+  }
+  let l=min(a,b),u=max(a,b),r=shell?abs(t-k):max(0,l-k,k-u),R=max(abs(l-k),abs(u-k)),h=u-l;
+  if(radius&&(!Number.isFinite(radius(t))||abs(radius(t)-r)>1e-8*max(1,r)))fail('The shell radius must equal the distance to '+dep+' = '+num(k)+'. Clear r to use Auto.');
+  if(!shell&&r<=eps)r=0;
+  if(m==='disk'&&r>eps)diskGap=true;
+  let area=shell?2*r*h:(R-r)*(R+r);
+  if(!Number.isFinite(area))fail('The volume is too large near '+num(t)+'.');
+  return {t,a,b,l,u,r,R,h,area}
+ }
+ let rows=Array.from({length:161},(_,i)=>sample(i===160?hi:lo+(hi-lo)*i/160));
+ const all=pred=>rows.every(pred),F=f.src,G=g.src;
+ let outer,inner,height;
+ if(shell){
+  inner=radius?radius.src:k===0&&lo>=0?v:lo>=k?sub(v,K):hi<=k?sub(K,v):'abs('+sub(v,K)+')';
+  height=direct?F:all(d=>d.a>=d.b)?sub(F,G):all(d=>d.b>=d.a)?sub(G,F):'abs('+sub(F,G)+')';
+ }else if(direct){outer=F;inner=G}
+ else{
+  function dist(src,key){return all(d=>d[key]<=k)?sub(K,src):all(d=>d[key]>=k)?sub(src,K):'abs('+sub(src,K)+')'}
+  let A=dist(F,'a'),B=dist(G,'b'),farA=all(d=>abs(d.a-k)>=abs(d.b-k)-1e-13),farB=all(d=>abs(d.b-k)>=abs(d.a-k)-1e-13);
+  outer=farA?A:farB?B:'max('+A+', '+B+')';
+  inner=all(d=>d.r===0)?'0':all(d=>d.l>=k||d.u<=k)?(farA?B:farB?A:'min('+A+', '+B+')'):'max(0, max(min('+F+', '+G+') - ('+K+'), ('+K+') - max('+F+', '+G+')))';
+ }
+ // Composite Simpson quadrature on successively finer meshes, checked independently.
+ function simpson(n){
+  // The cosine substitution clusters samples near endpoints of radical curves.
+  let sum=0;
+  for(let i=1;i<n;i++){
+   let theta=PI*i/n,t=clamp(lo+(hi-lo)*Math.sin(theta/2)**2,lo,hi);
+   sum+=(i%2?4:2)*sample(t).area*Math.sin(theta)
+  }
+  return sum*PI*(hi-lo)/(6*n)
+ }
+ let coeff=null,issue='';
+ if(!across&&!diskGap){
+  let prev=simpson(254);
+  for(let n=512;n<=32768;n*=2){let a=simpson(n);if(abs(a-prev)<=2e-8*max(1e-15,abs(a))){coeff=a;break}prev=a}
+  if(coeff===null&&Number.isFinite(prev)){
+   // Locally refine corners such as the cusp of a cube root at zero.
+   let budget=60000,failed=false;
+   function refine(a,b,fa,fm,fb,old,tol,depth){
+    if(--budget<=0){failed=true;return 0}
+    let m=(a+b)/2,fl=sample((a+m)/2).area,fr=sample((m+b)/2).area;
+    let left=(m-a)*(fa+4*fl+fm)/6,right=(b-m)*(fm+4*fr+fb)/6,diff=left+right-old;
+    if(abs(diff)<15*tol)return left+right+diff/15;
+    if(!depth){failed=true;return 0}
+    return refine(a,m,fa,fl,fm,left,tol*.55,depth-1)+refine(m,b,fm,fr,fb,right,tol*.55,depth-1)
+   }
+   let sum=0;
+   for(let j=0;j<80&&!failed;j++){
+    let a=rows[2*j],b=rows[2*j+2],c=rows[2*j+1];
+    sum+=refine(a.t,b.t,a.area,c.area,b.area,(b.t-a.t)*(a.area+4*c.area+b.area)/6,abs(prev)*1e-9/80,36)
+   }
+   if(!failed&&abs(sum-prev)<1e-4*abs(prev))coeff=sum
+  }
+  if(coeff===null)issue='The numerical integral did not converge. Check for a singularity or split the interval.';
+ }
+ if(across)issue='Shells on opposite sides of this axis can cover the same volume. Use perpendicular slices or restrict the interval to one side of the axis.';
+ if(diskGap)issue='Some slices leave a hole. Use Washer, or move the axis so it touches or crosses every slice.';
+ if(issue)coeff=null;
+ return {m,shell,direct,v,w,dep,axis,k,K,lo,hi,L,H,F,G,rows,sample,inner,outer,height,coeff,issue,diskGap,across}
+}
+// Both methods map to (axial coordinate, signed distance from the axis).
+function setup(el){
+ let w=el.clientWidth,h=el.clientHeight,d=min(2,window.devicePixelRatio||1);
+ if(el.width!==Math.round(w*d)||el.height!==Math.round(h*d)){el.width=Math.round(w*d);el.height=Math.round(h*d)}
+ let c=el.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);c.lineJoin=c.lineCap='round';return [c,w,h]
+}
+function path(c,pts,col,width=1,fill='',dash=[]){
+ c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+ if(fill){c.fillStyle=fill;c.fill('evenodd')}
+ if(col){c.strokeStyle=col;c.lineWidth=width;c.setLineDash(dash);c.stroke();c.setLineDash([])}
+}
+function text(c,x,y,s,col,size=14,align='center'){
+ c.font='600 '+size+'px system-ui';c.fillStyle=col;c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y)
+}
+function point(c,p,color,size=3){c.fillStyle=color;c.beginPath();c.arc(p[0],p[1],size,0,tau);c.fill()}
+function tag(c,x,y,s,fg,bg,w,h){
+ c.font='600 13px system-ui';let b=c.measureText(s).width+14;
+ x=clamp(x,b/2+2,w-b/2-2);y=clamp(y,14,h-14);
+ c.fillStyle=bg;c.beginPath();c.roundRect(x-b/2,y-12,b,24,6);c.fill();text(c,x,y,s,fg,13)
+}
+let graphT=null, dragMode='slice',scaleMode='both';
+const bounds2d={min:.05,max:100};
+let viewport;
+function fitPlot(){viewport={x:1,y:1,dx:0,dy:0}}
+function showPlotTools(){
+ press('dragMode',dragMode);press('scaleMode',scaleMode);
+ plot.classList.toggle('panning',dragMode==='pan');
+ $('plothelp').textContent=(dragMode==='pan'?'Drag to pan':'Drag to move slice')+' · Scroll to zoom';
+ for(let a of ['x','y'])$('scale'+a.toUpperCase()).textContent=+(viewport[a]*100).toFixed(1)+'%';
+ let axes=scaleMode==='both'?['x','y']:[scaleMode];
+ $('out2d').disabled=axes.every(a=>viewport[a]<=bounds2d.min);
+ $('in2d').disabled=axes.every(a=>viewport[a]>=bounds2d.max);
+}
+function ticks2d(low,high,scale,spacing){
+ let raw=spacing/scale,unit=10**Math.floor(Math.log10(raw));
+ let step=([1,2,5,10].find(i=>i*unit>=raw)||10)*unit;
+ let list=[],first=Math.ceil(low/step-1e-9);
+ for(let i=0;i<45;i++){
+  let n=(first+i)*step;if(n>high+step*1e-8)break;
+  list.push(Number(n.toPrecision(12)))
+ }
+ return list
+}
+function graph(d,z){
+ let [c,w,h]=setup($('graph'));graphT=null;
+ if(!d)return;
+ let {lo,hi,k,v,axis,rows,shell}=d,vert=v==='x',hor=axis==='x',blue='#0a56ae',dark='#122e52';
+ let a=min(...rows.map(q=>q.l)),b=max(...rows.map(q=>q.u));
+ let x0=vert?lo:a,x1=vert?hi:b,y0=vert?a:lo,y1=vert?b:hi;
+ if(hor){y0=min(k,y0);y1=max(k,y1)}else{x0=min(x0,k);x1=max(x1,k)}
+ let span=max(y1-y0,x1-x0)||1;
+ if(x0>0&&x0<span*.65)x0=0;if(y0>0&&y0<span*.65)y0=0;
+ if(x1<0&&-x1<span*.65)x1=0;if(y1<0&&-y1<span*.65)y1=0;
+ if(w<85||h<85)return;
+ let left=39,right=w-12,top=20,bottom=h-25,cx=(left+right)/2,cy=(top+bottom)/2;
+ let base=min((right-left-26)/(x1-x0||span),(bottom-top-30)/(y1-y0||span));
+ let sx=base*viewport.x,sy=base*viewport.y,mx=(x1+x0)/2+viewport.dx,my=(y1+y0)/2+viewport.dy;
+ const P=(x,y)=>[cx+(x-mx)*sx,cy-(y-my)*sy],Q=(t,f)=>vert?P(t,f):P(f,t);
+ const xAt=x=>mx+(x-cx)/sx,yAt=y=>my-(y-cy)/sy;
+ graphT={xAt,yAt,sx,sy,cx,cy,base,at:(x,y)=>vert?xAt(x):yAt(y)};
+ const xs=ticks2d(xAt(left+4),xAt(right-10),sx,44),ys=ticks2d(yAt(bottom-5),yAt(top+5),sy,32);
+ c.font='600 11px system-ui';
+ let lastTick=-Infinity;
+ for(let x of xs){
+  let px=P(x,0)[0],label=num(x),tw=c.measureText(label).width;
+  path(c,[[px,top],[px,bottom]],x===0?'#7c91aa':'#dce5f0',x===0?1.6:1);
+  if(px-tw/2>lastTick+4&&px+tw/2<w-19){text(c,px,h-11,label,'#506581',11);lastTick=px+tw/2}
+ }
+ for(let y of ys){
+  let py=P(0,y)[1];
+  path(c,[[left,py],[right,py]],y===0?'#7c91aa':'#dce5f0',y===0?1.6:1);
+  c.fillStyle='#506581';c.textAlign='right';c.font='600 11px system-ui';c.textBaseline='middle';c.fillText(num(y),left-5,py,left-7)
+ }
+ text(c,w-10,h-11,'x',dark,13);text(c,left-10,10,'y',dark,13);
+ c.save();c.beginPath();c.rect(left,top,right-left,bottom-top);c.clip();
+ let start=max(lo,vert?xAt(left):yAt(bottom)),finish=min(hi,vert?xAt(right):yAt(top));
+ if(finish>start){
+  // Resample just the visible interval to keep zoomed curves smooth.
+  let shown=rows;
+  if((finish-start)<(hi-lo)*.8){
+   try{shown=Array.from({length:181},(_,i)=>d.sample(i===180?finish:start+(finish-start)*i/180))}catch{shown=rows}
+  }
+  let upper=shown.map(q=>Q(q.t,q.u)),lower=shown.map(q=>Q(q.t,q.l)).reverse();
+  path(c,[...upper,...lower,upper[0]],null,0,'#85c1ff9c');
+  path(c,upper,blue,2);path(c,lower,blue,2);
+  if(start===lo)path(c,[upper[0],lower.at(-1)],blue,2);
+  if(finish===hi)path(c,[upper.at(-1),lower[0]],blue,2)
+ }
+ let baseP=P(k,k),p=hor?baseP[1]:baseP[0];
+ let axisIn=hor?p>=top&&p<=bottom:p>=left&&p<=right;
+ if(axisIn)path(c,hor?[[left,p],[right,p]]:[[p,top],[p,bottom]],dark,2,'',[6,5]);
+ let first=Q(z.t,z.l),last=Q(z.t,z.u),near=shell?Q(z.t,(z.l+z.u)/2):Q(z.t,clamp(k,z.l,z.u)),center=shell?Q(k,(z.l+z.u)/2):Q(z.t,k);
+ path(c,[first,last],dark,8);path(c,[first,last],'#ffce30',5);point(c,center,dark,3);
+ path(c,[center,near],dark,2,'',[3,3]);
+ if(Math.hypot(near[0]-center[0],near[1]-center[1])>24)text(c,(near[0]+center[0])/2+(hor?10:0),(near[1]+center[1])/2+(hor?0:-10),'r',dark,15);
+ c.restore();
+ if(axisIn){
+  let [X,Y]=hor?[w-44,p<bottom-31&&p>cy?p+15:p-14]:[max(left+21,p),13];
+  tag(c,X,Y,d.dep+' = '+num(k),dark,'#e3efff',w,h)
+ }
+}
+let yaw=-.76,pitch=.29,zoom=1,scope='all',view='3d';
+function model(d,z){
+ let [c,w,h]=setup($('model'));
+ if(!d){text(c,w/2,h/2,'Check the equation inputs','#bfd6f4',16);return}
+ let {shell,axis,k,rows}=d,hor=axis==='x',one=scope==='one',T=+$('angle').value*PI/180;
+ let u0=shell?min(...rows.map(q=>q.l)):d.lo,u1=shell?max(...rows.map(q=>q.u)):d.hi;
+ let rad=max(...rows.map(q=>shell?q.r:q.R)),mid=(u0+u1)/2;
+ if(one){mid=shell?(z.l+z.u)/2:z.t;u0=shell?z.l:z.t;u1=shell?z.u:z.t}
+ let extent=(u1-u0)/2;
+ let A=Math.cos(yaw),B=Math.sin(yaw),C=Math.cos(pitch),D=Math.sin(pitch);
+ // Express the axis direction in the camera frame, then fit the projected cylinder.
+ let ax=hor?A:0,ay=hor?D*B:-C;
+ let sx=abs(ax)*extent+rad*Math.sqrt(max(0,1-ax*ax)),sy=abs(ay)*extent+rad*Math.sqrt(max(0,1-ay*ay));
+ let unit=max(rad,extent)||1;
+ let scale=zoom*min((w-58)/2/max(sx,unit*.45),(h-38)/2/max(sy,unit*.45),min(w,h)*.88/unit);
+ const P=(u,b,t)=>{
+  let v=b*Math.cos(t),Z=b*Math.sin(t),X=hor?u-mid:v,Y=hor?v:u-mid,depth=B*X+A*Z;
+  return [w/2+scale*(A*X-B*Z),h/2-scale*(C*Y-D*depth),D*Y+C*depth]
+ };
+ let steps=max(1,Math.ceil(T*16)),circle=(u,b)=>Array.from({length:steps+1},(_,i)=>P(u,b,T*i/steps));
+ let line=(p,col,width=1,fill='',dash=[])=>path(c,p,col,width,fill,dash);
+ let yellow='#ffda4b',white='#f5fbff',blue='#7ac7ff';
+ function ends(q){
+  if(shell)return [[q.l,q.t-k],[q.u,q.t-k]];
+  return [[q.t,q.l-k],[q.t,q.u-k]]
+ }
+ function swept(a,b,fill,stroke,width=1){
+  let p=circle(...a),q=circle(...b);
+  if(T){
+   if(a[0]===b[0])line([...p,...q.slice().reverse()],'',0,fill);
+   else for(let i=1;i<=steps;i++)line([p[i-1],p[i],q[i],q[i-1]],'',0,fill);
+   line(p,stroke,width);line(q,stroke,width)
+  }
+  line([p[0],q[0]],stroke,width);if(T<tau)line([p.at(-1),q.at(-1)],stroke,width)
+ }
+ if(!one){
+  let pairs=rows.map(ends),f=pairs.map(q=>q[0]),g=pairs.map(q=>q[1]);
+  function face(t){let p=f.map(q=>P(...q,t)),q=g.map(q=>P(...q,t));line([...p,...q.reverse(),p[0]],'#7ac7ffab',1.4,'#3c98ff42')}
+  if(T>0){
+   // Translucent revolved boundary sheets with a sparse coordinate mesh.
+   for(let curve of [f,g]){
+    let prev=curve.map(q=>P(...q,0));
+    let N=Math.ceil(T*6);
+    for(let j=1;j<=N;j++){
+     let next=curve.map(q=>P(...q,T*j/N));
+     line([...prev,...next.slice().reverse()],'',0,'#379eff1c');
+     if(j%2===0)line(next,'#8acaff4d',.9);
+     prev=next
+    }
+    for(let i=0;i<curve.length;i+=10)line(circle(...curve[i]),i===0||i===160?blue:'#77c6ff66',i===0||i===160?1.5:1)
+   }
+   for(let i of [0,160])swept(...pairs[i],'#499fff22','#84ccff9c',1.3)
+  }
+  if(T<tau-1e-8){face(0);if(T>0)face(T)}
+ }
+ let pad=max(unit*.5,unit*.95-extent);
+ line([P(u0-pad,0,0),P(u1+pad,0,0)],'#e2f2ff',1.7,'',[7,6]);
+ let [e1,e2]=ends(z),center=P(shell?(z.l+z.u)/2:z.t,0,0),near=P(shell?(z.l+z.u)/2:z.t,shell?z.t-k:clamp(k,z.l,z.u)-k,0);
+ if(!shell&&e1[1]<0&&e2[1]>0){
+  swept([z.t,0],e1,'#ffcc30b5',yellow,2);swept([z.t,0],e2,'#ffcc30b5',yellow,2)
+ }else swept(e1,e2,shell?'#ffbf2099':'#ffcb2bd9',yellow,2.2);
+ if(shell&&T>0)for(let i=1;i<20;i++)line([P(...e1,T*i/20),P(...e2,T*i/20)],'#ffe78d70',1);
+ line([P(...e1,0),P(...e2,0)],yellow,4.5);
+ line([center,near],white,2.3,'',[4,4]);point(c,center,white,4);point(c,near,yellow,3);
+ let dx=near[0]-center[0],dy=near[1]-center[1];
+ if(Math.hypot(dx,dy)>24)tag(c,center[0]+dx/2+(abs(dy)>abs(dx)?37:0),center[1]+dy/2+(abs(dy)>abs(dx)?0:-18),'r = '+num(z.r),white,'#071b36ee',w,h);
+ tag(c,center[0]+(hor?0:-39),center[1]+(hor?(dy<0?23:-23):0),d.dep+' = '+num(k),white,'#071b36e8',w,h)
+}
+// Each preset includes the same region written with vertical and horizontal slices.
+const examples=[
+ ['washer','x','3',['2','x','0','2'],['y','0','0','2']],
+ ['disk','x','0',['sqrt(x)','0','0','4'],['4','y^2','0','2']],
+ ['shell','y','0',['4-x^2','0','0','2'],['sqrt(4-y)','0','0','4']],
+ ['washer','x','0',['sqrt(x)','x^2','0','1'],['sqrt(y)','y^2','0','1']],
+ ['shell','x','-1',['2','x','0','2'],['y','0','0','2']],
+ ['disk','x','0',['sqrt(4-x^2)','0','-2','2'],['sqrt(4-y^2)','-sqrt(4-y^2)','0','2']]
+];
+let method='washer',axis='x',preset=0,active=null,frame=0,playing=false,cache={},changed=false;
+const mode=()=>$('inputmode').value,variable=()=>method==='shell'?(axis==='x'?'y':'x'):axis;
+function press(id,val){for(let b of $(id).children)b.setAttribute('aria-pressed',b.dataset.v===val)}
+function bind(id,fn){for(let b of $(id).children)b.onclick=()=>fn(b.dataset.v)}
+function fields(){return ['f','g','lo','hi'].map(id=>$(id).value)}
+function put(a){['f','g','lo','hi'].forEach((id,i)=>$(id).value=a[i])}
+function config(){let [f,g,lo,hi]=fields();return {method,axis,mode:mode(),offset:$('offset').value,sign:+$('sign').value,radius:$('radius').value,f,g,lo,hi}}
+function sync(){
+ let v=variable(),w=v==='x'?'y':'x',shell=method==='shell',direct=mode()==='direct',hor=axis==='x';
+ press('methods',method);press('axes',axis);press('scope',scope);press('camera',view);
+ $('axislabel').textContent=(hor?'y':'x')+' =';
+ $('inputmode').options[1].textContent=shell?'Shell formulas':'Radii';
+ $('radiusrow').hidden=!shell||!direct;$('radiuslabel').textContent='r('+v+') =';
+ $('la').textContent=(direct?(shell?'h':'R')+'('+v+')':w)+' =';
+ $('lb').textContent=(direct?(shell?axis:'r('+v+')'):w)+' =';
+ $('second').hidden=direct&&method==='disk';$('dirbox').hidden=!direct||shell;
+ $('sign').options[0].textContent=hor?'Below axis':'Left of axis';$('sign').options[1].textContent=hor?'Above axis':'Right of axis';
+ $('limits').textContent='Integration limits · d'+v;
+ $('diff').textContent=(v==='x'?'Vertical':'Horizontal')+' · d'+v;
+ $('curvehelp').textContent=direct?(shell?'Enter height, then the starting '+axis+' coordinate. Leave r blank for automatic distance.':method==='disk'?'The inner radius is fixed at zero.':'Enter distances with R ≥ r ≥ 0.'):'Enter functions of '+v+' in either order.';
+ $('direction').textContent=(v==='x'?'Vertical':'Horizontal')+' slices are '+(shell?'parallel':'perpendicular')+' to the rotation axis. Integrate with respect to '+v+'.';
+ $('solidkey').hidden=scope==='one';
+}
+function warn(message,fix){
+ let n=$('notice');n.replaceChildren();n.hidden=!message;if(!message)return;n.textContent=message;
+ if(fix){let b=document.createElement('button');b.textContent='Use washers';b.onclick=()=>change('washer',axis);n.append(b)}
+}
+function inputs(){
+ sync();active=null;
+ try{
+  let d=calculate(config());active=d;
+  let slider=$('offsetslide');
+  if(document.activeElement!==slider){let span=max(5,Math.ceil(abs(d.k)*1.2));slider.min=-span;slider.max=span;slider.step=span>10?span/100:.05;slider.value=d.k}
+  $('axisnote').textContent=d.k===0?'Rotating about the '+axis+'-axis.':'Parallel to the '+axis+'-axis at '+d.dep+' = '+num(d.k)+'.';
+  warn(d.issue||(changed?'The slice direction changed. Enter the same region as functions of '+d.v+' with new limits, or edit these curves to define a new region.':''),d.diskGap);
+  integral(d)
+ }catch(e){
+  warn(e.message);$('axisnote').textContent='Set the offset to zero for the '+axis+'-axis.';
+  for(let id of ['integral','rule','volume','multiple'])$(id).textContent='—';
+ }
+ render()
+}
+function metric(title,expr,n){
+ let box=document.createElement('div'),b=document.createElement('b'),s=document.createElement('div');box.className='metric';b.textContent=title;
+ s.textContent=clean(expr)+(expr===num(n)?'':' = '+num(n));box.append(b,s);return box
+}
+function render(){
+ let d=active,z=null;
+ $('degrees').value=$('angle').value+'°';
+ if(d){
+  let p=+$('position').value/1000,t=p===1?d.hi:d.lo+(d.hi-d.lo)*p;
+  try{z=d.sample(t)}catch(e){warn(e.message);d=null}
+ }
+ if(!d){$('pos').value='—';$('metrics').textContent='';$('explain').textContent='Check the equation inputs to display the region.';$('kind').textContent='Slice'}
+ else{
+  let v='('+d.v+')',isDisk=!d.shell&&z.r===0;
+  $('pos').value=d.v+' = '+num(z.t);
+  $('kind').textContent=d.shell?'Shell':isDisk?'Disk':'Washer';
+  $('metrics').replaceChildren(...(d.shell?[metric('Shell radius r'+v,d.inner,z.r),metric('Shell height h'+v,d.height,z.h)]:[metric('Outer radius R'+v,d.outer,z.R),metric('Inner radius r'+v,d.inner,z.r)]));
+  $('explain').textContent=d.shell?'The radius is the distance from '+d.dep+' = '+num(z.t)+' to '+d.dep+' = '+num(d.k)+'. The shell extends from '+d.axis+' = '+num(z.l)+' to '+d.axis+' = '+num(z.u)+'.':z.h===0?'The boundaries meet here. This slice has zero area.':isDisk?'This slice reaches the axis, so r = 0. Its rotation fills the center.':'The nearest edge is at '+d.dep+' = '+num(clamp(d.k,z.l,z.u))+'. Its distance from '+d.dep+' = '+num(d.k)+' leaves a hole of radius '+num(z.r)+'.';
+ }
+ graph(d,z);model(d,z)
+}
+function integral(d){
+ let {shell,inner,outer,height,v,coeff}=d;
+ let box=$('integral');box.replaceChildren();
+ $('rule').textContent=shell?'Shell circumference × height · 2πrh d'+v:d.m==='disk'?'Disk area · πR² d'+v:'Outer disk minus inner disk · π(R² − r²) d'+v;
+ if(d.diskGap||d.across){box.textContent=d.across?'Check for overlapping shells.':'The disk formula would fill a hole.'}
+ else{
+  function el(tag,...items){let n=document.createElementNS('http://www.w3.org/1998/Math/MathML',tag);n.append(...items);return n}
+  let tx=s=>el('mtext',clean(s)),op=s=>el('mo',s),row=(...a)=>el('mrow',...a),par=s=>row(op('('),tx(s),op(')')),sq=s=>el('msup',par(s),el('mn','2'));
+  let body=shell?row(par(inner),op('·'),par(height)):d.m==='disk'||inner==='0'?sq(outer):row(op('['),sq(outer),op('−'),sq(inner),op(']'));
+  let math=el('math',el('mi','V'),op('='),tx(shell?'2π':'π'),el('msubsup',op('∫'),tx(d.L),tx(d.H)),body,tx(' d'+d.v));
+  math.setAttribute('displaystyle','true');box.append(math)
+ }
+ $('volume').textContent=coeff===null?'—':'≈ '+num(PI*coeff);
+ let mult='';if(coeff!==null){
+  for(let q=1;q<=1000;q++){let p=Math.round(coeff*q);if((p||coeff===0)&&abs(p/q-coeff)<1e-8*max(1,coeff)&&q<201){mult='≈ '+(p===0?'0':(p===1?'':p)+'π'+(q===1?'':' / '+q));break}}
+ }
+ $('multiple').textContent=coeff===null?'Check setup':mult||'Cubic units'
+}
+function camera(v){view=v;yaw=v==='end'?(axis==='x'?PI/2:0):v==='side'?0:-.76;pitch=v==='end'?(axis==='y'?PI/2:0):v==='side'?0:.32;zoom=1;press('camera',view);render()}
+function load(i){
+ fitPlot();dragMode='slice';scaleMode='both';showPlotTools();
+ stop();$('radius').value='';preset=i;cache={};changed=false;[method,axis,$('offset').value]=examples[i];$('examples').value=i;$('inputmode').value='curves';
+ put(examples[i][variable()==='x'?3:4]);$('position').value=500;$('angle').value=360;scope='all';$('sign').value='-1';inputs();camera('3d')
+}
+function custom(){preset=null;$('examples').value='custom';changed=false}
+function change(m,a){
+ let old=variable(),was=method,v0=fields(),direct=mode()==='direct';
+ if(!direct)cache[old]=v0;
+ if(direct)cache[(was==='shell'?'s':'r')+old]=[...v0,$('radius').value];
+ method=m;axis=a;let v=variable();changed=false;
+ if(preset!==null)put(examples[preset][v==='x'?3:4]);
+ else if(old!==v||direct&&(was==='shell')!==(m==='shell')){
+  let saved=cache[(m==='shell'?'s':'r')+v];
+  if(direct&&(was==='shell')!==(m==='shell'))$('inputmode').value='curves';
+  if(saved){$('inputmode').value='direct';put(saved);$('radius').value=saved[4]||''}
+  else if(mode()==='curves'&&cache[v])put(cache[v]);
+  else{put(direct&&mode()==='curves'?['1','0','0','1']:v0.map(s=>s.replace(/exp|max|[xy]/gi,c=>c.length>1?c:c.toLowerCase()===old?v:old)));changed=true}
+ }
+ if(a!==undefined)$('offset').value=$('offset').value.replace(/^[xy]\s*=/,'');
+ inputs();camera(view)
+}
+bind('methods',m=>change(m,axis));bind('axes',a=>change(method,a));bind('camera',camera);bind('scope',s=>{scope=s;sync();render()});
+$('examples').onchange=e=>load(+e.target.value);$('reset').onclick=()=>load(0);
+$('help').onclick=()=>$('guide').showModal();$('close').onclick=()=>$('guide').close();
+$('inputmode').onchange=()=>{
+ let d=active,v=variable();
+ if(mode()==='direct'){
+  $('radius').value='';cache[v]=fields();
+  if(d){
+   if(!d.shell)$('sign').value=d.rows.every(q=>q.l>=d.k)?'1':'-1';
+   $('f').value=d.shell?d.height:d.outer;$('g').value=d.shell?'min('+d.F+','+d.G+')':d.inner;
+  }else{$('f').value='1';$('g').value='0'}
+ }else if(d){
+  let f=d.shell?'('+d.G+')+('+d.F+')':'('+d.K+')'+(+$('sign').value<0?'-':'+')+'('+d.F+')';
+  let g=d.shell?d.G:'('+d.K+')'+(+$('sign').value<0?'-':'+')+'('+d.G+')';
+  $('f').value=f;$('g').value=g
+ }else if(cache[v])put(cache[v]);
+ custom();inputs()
+};
+for(let id of ['f','g','lo','hi','sign','radius'])$(id).oninput=()=>{custom();delete cache[variable()];delete cache[(method==='shell'?'s':'r')+variable()];inputs()};
+$('offsetslide').oninput=e=>{$('offset').value=e.target.value;inputs()};
+$('offset').oninput=inputs;$('zero').onclick=()=>{$('offset').value='0';inputs()};
+$('position').oninput=render;$('angle').oninput=()=>{stop();render()};
+function stop(){playing=false;cancelAnimationFrame(frame);$('play').textContent='Play'}
+$('play').onclick=()=>{
+ if(playing)return stop();
+ playing=true;$('play').textContent='Pause';let start=performance.now()-(+$('angle').value===360?0:+$('angle').value/.072);
+ function step(t){let n=clamp((t-start)*.072,0,360);$('angle').value=n;render();if(n>=360)stop();else frame=requestAnimationFrame(step)}
+ frame=requestAnimationFrame(step)
+};
+let canvas=$('model'),drag=null;
+function magnify(a){zoom=clamp(zoom*a,.35,5);render()}
+$('plus').onclick=()=>magnify(1.18);$('minus').onclick=()=>magnify(1/1.18);
+canvas.onwheel=e=>{e.preventDefault();magnify(Math.exp(-e.deltaY*.0015))};
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch]};
+function orient(y,p){yaw=y;pitch=clamp(p,-PI/2,PI/2);view='3d';press('camera',view);render()}
+canvas.onpointermove=e=>{if(drag)orient(drag[2]-(e.clientX-drag[0])*.01,drag[3]+(e.clientY-drag[1])*.01)};
+canvas.onlostpointercapture=()=>drag=null;
+canvas.onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();orient(yaw+.1*((e.key==='ArrowLeft')-(e.key==='ArrowRight')),pitch+.1*((e.key==='ArrowDown')-(e.key==='ArrowUp')))}};
+const plot=$('graph');
+function refreshPlot(){
+ showPlotTools();
+ if(!active)return;
+ let t=+$('position').value/1000;
+ try{graph(active,active.sample(t===1?active.hi:active.lo+(active.hi-active.lo)*t))}catch{graph(null)}
+}
+function zoomPlot(factor,anchor,target){
+ if(!graphT)return;
+ const t=graphT,[x,y]=anchor||[t.cx,t.cy],[u,v]=target||[x,y];
+ for(let axis of ['x','y']){
+  if(scaleMode==='both'||scaleMode===axis)viewport[axis]=clamp(viewport[axis]*factor,bounds2d.min,bounds2d.max)
+ }
+ viewport.dx+=(x-t.cx)/t.sx-(u-t.cx)/(t.base*viewport.x);
+ viewport.dy-=(y-t.cy)/t.sy-(v-t.cy)/(t.base*viewport.y);
+ refreshPlot()
+}
+function panPlot(dx,dy){
+ if(!graphT)return;
+ viewport.dx-=dx/graphT.sx;viewport.dy+=dy/graphT.sy;refreshPlot()
+}
+bind('dragMode',v=>{dragMode=v;showPlotTools()});
+bind('scaleMode',v=>{scaleMode=v;showPlotTools()});
+$('fit2d').onclick=()=>{fitPlot();refreshPlot()};
+$('out2d').onclick=()=>zoomPlot(.8);$('in2d').onclick=()=>zoomPlot(1.25);
+function local(e){let b=plot.getBoundingClientRect();return [e.clientX-b.left-plot.clientLeft,e.clientY-b.top-plot.clientTop]}
+function moveGraph(p){
+ if(!active||!graphT)return;
+ let t=graphT.at(...p);$('position').value=1000*clamp((t-active.lo)/(active.hi-active.lo),0,1);render()
+}
+plot.addEventListener('wheel',e=>{
+ if(!graphT)return;
+ e.preventDefault();let amount=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?plot.clientHeight:1);
+ zoomPlot(Math.exp(clamp(-amount*(e.ctrlKey?.009:.0025),-.65,.65)),local(e))
+},{passive:false});
+const contacts=new Map();
+let action=null,origin=null;
+function pairInfo(){
+ let [[x,y],[a,b]]=[...contacts.values()];
+ return {mid:[(x+a)/2,(y+b)/2],dist:max(1,Math.hypot(a-x,b-y))}
+}
+plot.onpointerdown=e=>{
+ if(!graphT||e.button>1||contacts.size>=2)return;
+ plot.setPointerCapture(e.pointerId);let p=local(e);contacts.set(e.pointerId,p);
+ if(contacts.size===2){action='pinch';return}
+ origin=p;action=(dragMode==='pan'||e.shiftKey||e.button===1)?'pan':e.pointerType==='touch'?'pending':'slice';
+ if(action==='slice')moveGraph(p);
+ plot.classList.toggle('dragging',action==='pan')
+};
+plot.onpointermove=e=>{
+ if(!contacts.has(e.pointerId))return;
+ let before=contacts.size===2?pairInfo():null,old=contacts.get(e.pointerId),p=local(e);contacts.set(e.pointerId,p);
+ if(before){let after=pairInfo();zoomPlot(after.dist/before.dist,before.mid,after.mid);return}
+ if(action==='pending'&&Math.hypot(p[0]-origin[0],p[1]-origin[1])>5)action='slice';
+ if(action==='pan')panPlot(p[0]-old[0],p[1]-old[1]);
+ if(action==='slice')moveGraph(p)
+};
+function endGraph(e){
+ if(!contacts.has(e.pointerId))return;
+ if(action==='pending'&&e.type==='pointerup')moveGraph(local(e));
+ contacts.delete(e.pointerId);action=contacts.size?'pan':null;plot.classList.toggle('dragging',action==='pan')
+}
+plot.onlostpointercapture=plot.onpointercancel=plot.onpointerup=endGraph;
+plot.onkeydown=e=>{
+ let key=e.key;
+ if(key==='+'||key==='=')zoomPlot(1.25);
+ else if(key==='-')zoomPlot(.8);
+ else if(key==='Home')$('fit2d').click();
+ else if(key.startsWith('Arrow'))panPlot(28*((key==='ArrowLeft')-(key==='ArrowRight')),28*((key==='ArrowUp')-(key==='ArrowDown')));
+ else return;
+ e.preventDefault()
+};
+load(0);let ro=new ResizeObserver(render);ro.observe($('scene'));ro.observe($('graph'));
+</script></body></html>
