@@ -12,6 +12,9 @@
 .plotbox{min-width:0}.plotbar{display:flex;align-items:center;gap:7px;margin-top:8px}.plotbar .tabs{flex:1;min-width:0}.plotbar .tabs button,.plotbar>button{padding:5px 7px;font-size:14px;line-height:20px}.plotbar .tabs button{flex:auto}.plotbar>button{min-width:32px}.plotbar .inc{padding:4px 6px;font-size:19px;line-height:22px}.plotbar .fit{min-width:54px}.plotbar button:disabled{opacity:.48;cursor:default}.zoomread{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;color:#3a577b;font-size:13px;margin:7px 0 0}.plothelp{font-size:13px;color:#4b6481;margin-top:5px}.results{gap:12px}#graph{margin-top:8px;border:1px solid #e1e9f3;border-radius:8px;background:#fcfdff;outline-offset:0}#graph.panning{cursor:grab}#graph.dragging{cursor:grabbing}.plotbar .tabs button:hover:not([aria-pressed=true]){background:#d9e7fb}.plotbar button:focus-visible{z-index:1}
 @media(max-width:1170px){.plotbar{gap:4px}.plotbar .tabs button{padding:5px}.plotbar .inc{min-width:30px}}
 @media(max-width:730px){#graph{height:300px}.plotbar .tabs button,.plotbar>button{padding:8px}.plotbar .inc{min-width:40px}}
+.slice-controls{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px;align-items:end;container-type:inline-size}
+.slice-controls .row{gap:5px}
+@container (max-width:470px){.slice-controls .row{flex-direction:column;align-items:flex-start;gap:0}.slice-controls label{font-size:13px}}
 </style></head>
 <body><main>
 <header><div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#0b284b"/><g fill="none" stroke-width="2.6" transform="rotate(-24 24 24)"><ellipse cx="17" cy="24" rx="9" ry="16" stroke="#67b7ff"/><ellipse cx="24" cy="24" rx="9" ry="16" stroke="#ffd043"/><ellipse cx="31" cy="24" rx="9" ry="16" stroke="#67b7ff"/></g></svg><div><small>MAT 140 &nbsp; / &nbsp; CALCULUS I - Cengage Section 7 - Midlands Technical College</small><h1>Revolution Lab</h1></div></div>
@@ -39,7 +42,8 @@
 <nav><div class="tabs" id="scope"><button data-v="all">Full solid</button><button data-v="one">Slice only</button></div><div class="tabs" id="camera"><button data-v="3d">3D</button><button data-v="end">End view</button><button data-v="side">Side view</button></div></nav>
 <div class="scene" id="scene"><canvas id="model" aria-label="Interactive solid of revolution. Drag or use the arrow keys to rotate. The X, Y and Z arrows show the viewing orientation." tabindex="0"></canvas><div class="zoom"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button></div></div>
 <div class="legend"><span id="kind">Washer</span><span id="solidkey">Solid</span><span>Rotation axis</span></div><div class="hint">Drag to rotate · Scroll to zoom</div>
-<div class="sliders"><div><div class="row"><label for="position">Slice position</label><output id="pos"></output></div><input id="position" type="range" min="0" max="1000" value="500"></div>
+<div class="sliders"><div class="slice-controls"><div><div class="row"><label for="position">Slice position</label><output id="pos"></output></div><input id="position" type="range" min="0" max="1000" value="500"></div>
+<div><div class="row"><label for="shading">Depth shading</label><output id="shadePct" for="shading">20%</output></div><input id="shading" type="range" min="20" max="80" step="1" value="20" aria-valuetext="20% darker at the back"></div></div>
 <div class="row"><button id="play">Play</button><div><div class="row"><label for="angle">Revolution</label><output id="degrees">360°</output></div><input id="angle" type="range" min="0" max="360" value="360"></div></div></div>
 </section>
 <section class="panel results"><div class="plotbox"><div class="row"><h2>2D region</h2><span id="diff" class="meta"></span></div>
@@ -55,7 +59,7 @@
 <footer>Angles use radians in equations. Volumes are numerical estimates in cubic units. The sweep control changes the animation only.<br>Copyright 2026 Chris Athanas - Link to <a href="https://github.com/realityexpander/MAT140-MAT-140-Cengage-Section-7-Revolution-Lab">Source</a></footer>
 </main>
 <dialog id="guide"><div class="row"><h2>Equation input guide</h2><button id="close">Close</button></div>
-<p><b>3D orientation.</b> The X, Y and Z arrows turn with the model. The farthest parts of the solid are shaded 20% darker than the nearest parts. Dashed arrows recede. A dot inside a circle points toward you and a cross points away.</p>
+<p><b>3D orientation.</b> The X, Y and Z arrows turn with the model. Use Depth shading to make the farthest parts of the solid and the orientation arrows 20% to 80% darker than the nearest parts. Dashed arrows recede. A dot inside a circle points toward you and a cross points away.</p>
 <p><b>2D navigation.</b> Choose Slice to move the yellow slice, or Pan to drag the graph. Shift-drag pans in either mode. Select Both, X only, or Y only before using +, −, the scroll wheel or a two-finger pinch. The wheel zooms around the pointer. Fit restores equal unit lengths and centers the region and axis. These controls leave the 3D model and volume unchanged.</p>
 <p><b>Boundary curves.</b> Enter two explicit functions in either order. For vertical slices, use <code>y=x^2</code> and <code>y=sqrt(x)</code> or just their right sides. For horizontal slices, enter functions of y. Use one continuous interval at a time.</p>
 <p><b>Limits and offset.</b> Enter numbers or constant expressions such as <code>-3/2</code>, <code>sqrt(2)</code> and <code>pi/2</code>. For the x-axis set y = 0. For the y-axis set x = 0.</p>
@@ -288,8 +292,9 @@ function graph(d,z){
 let yaw=-.76,pitch=.29,zoom=1,scope='all',view='3d';
 // Camera-space depth increases toward the viewer. Keep the original alpha
 // so the far wall stays transparent and the selected slice remains visible.
-function depthColor(hex,level){
- const f=.8+.2*clamp(level,0,1);
+let shadeAmount=.2;
+function depthColor(hex,level,amount=shadeAmount){
+ const f=(1-amount)+amount*clamp(level,0,1);
  const n=parseInt(hex.slice(1,7),16);
  return 'rgba('+Math.round((n>>16)*f)+','+Math.round((n>>8&255)*f)+','+
    Math.round((n&255)*f)+','+(hex.length===9?parseInt(hex.slice(7),16)/255:1)+')'
@@ -332,7 +337,9 @@ function orientation(c,w,h,A,B,C,D){
  for(let a of axes){
   let n=Math.hypot(a.x,a.y),x=len*a.x,y=len*a.y;
   let ink=depthColor(a.color,(1+a.z)/2);
-  if(n<.17){facing={...a,ink};continue}
+  // Keep the lettering at its original brightness even at 80% shading.
+  let labelInk=depthColor(a.color,(1+a.z)/2,.2);
+  if(n<.17){facing={...a,ink,labelInk};continue}
   let u=a.x/n,v=a.y/n;
   let grad=c.createLinearGradient(0,0,x,y);
   grad.addColorStop(0,depthColor(a.color,.5));grad.addColorStop(1,ink);
@@ -340,7 +347,7 @@ function orientation(c,w,h,A,B,C,D){
   let tip=min(8,n*len*.48),wing=tip*.51;
   path(c,[[0,0],[x-u*tip*.7,y-v*tip*.7]],grad,2.5,'',a.z<-.15?[4,3]:[]);
   path(c,[[x,y],[x-u*tip-v*wing,y-v*tip+u*wing],[x-u*tip+v*wing,y-v*tip-u*wing]],null,0,ink);
-  labels.push({label:a.label,ink,x:u*(len*n+10),y:v*(len*n+10),u,v})
+  labels.push({label:a.label,ink:labelInk,x:u*(len*n+10),y:v*(len*n+10),u,v})
  }
  // Separate labels if two vectors project almost onto each other.
  for(let i=0;i<labels.length;i++)for(let j=i+1;j<labels.length;j++){
@@ -361,7 +368,7 @@ function orientation(c,w,h,A,B,C,D){
    const score=([x,y])=>max(...labels.map(a=>x*a.u+y*a.v));
    return score(p)-score(q)
   })[0];
-  text(c,...pos,facing.label,color,13)
+  text(c,...pos,facing.label,facing.labelInk,13)
  }else point(c,[0,0],'#eff6ff',3.1);
  c.restore()
 }
@@ -598,7 +605,7 @@ function change(m,a){
  inputs();camera(view)
 }
 bind('methods',m=>change(m,axis));bind('axes',a=>change(method,a));bind('camera',camera);bind('scope',s=>{scope=s;sync();render()});
-$('examples').onchange=e=>load(+e.target.value);$('reset').onclick=()=>load(0);
+$('examples').onchange=e=>load(+e.target.value);$('reset').onclick=()=>{setShading(20);load(0)};
 $('help').onclick=()=>$('guide').showModal();$('close').onclick=()=>$('guide').close();
 $('inputmode').onchange=()=>{
  let d=active,v=variable();
@@ -618,6 +625,13 @@ $('inputmode').onchange=()=>{
 for(let id of ['f','g','lo','hi','sign','radius'])$(id).oninput=()=>{custom();delete cache[variable()];delete cache[(method==='shell'?'s':'r')+variable()];inputs()};
 $('offsetslide').oninput=e=>{$('offset').value=e.target.value;inputs()};
 $('offset').oninput=inputs;$('zero').onclick=()=>{$('offset').value='0';inputs()};
+function setShading(percent){
+ $('shading').value=percent;
+ shadeAmount=percent/100;
+ $('shadePct').value=percent+'%';
+ $('shading').setAttribute('aria-valuetext',percent+'% darker at the back')
+}
+$('shading').oninput=e=>{setShading(+e.target.value);render()};
 $('position').oninput=render;$('angle').oninput=()=>{stop();render()};
 function stop(){playing=false;cancelAnimationFrame(frame);$('play').textContent='Play'}
 $('play').onclick=()=>{
