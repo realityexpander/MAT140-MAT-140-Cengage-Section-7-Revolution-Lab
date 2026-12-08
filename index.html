@@ -39,9 +39,9 @@
 <div class="callout" id="direction"></div>
 </section>
 <section class="stage">
-<nav><div class="tabs" id="scope"><button data-v="all">Full solid</button><button data-v="one">Slice only</button></div><div class="tabs" id="camera"><button data-v="3d">3D</button><button data-v="end">End view</button><button data-v="side">Side view</button></div></nav>
+<nav><div class="tabs" id="scope" role="group" aria-label="3D display mode"><button data-v="all">Wireframe</button><button data-v="filled">Filled</button><button data-v="one">Slice</button></div><div class="tabs" id="camera"><button data-v="3d">3D</button><button data-v="end">End view</button><button data-v="side">Side view</button></div></nav>
 <div class="scene" id="scene"><canvas id="model" aria-label="Interactive solid of revolution. Drag or use the arrow keys to rotate. The X, Y and Z arrows show the viewing orientation." tabindex="0"></canvas><div class="zoom"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button></div></div>
-<div class="legend"><span id="kind">Washer</span><span id="solidkey">Solid</span><span>Rotation axis</span></div><div class="hint">Drag to rotate · Scroll to zoom</div>
+<div class="legend"><span id="kind">Washer</span><span id="solidkey">Solid</span><span id="axiskey">Rotation axis</span></div><div class="hint">Drag to rotate · Scroll to zoom</div>
 <div class="sliders"><div class="slice-controls"><div><div class="row"><label for="position">Slice position</label><output id="pos"></output></div><input id="position" type="range" min="0" max="1000" value="500"></div>
 <div><div class="row"><label for="shading">Depth shading</label><output id="shadePct" for="shading">20%</output></div><input id="shading" type="range" min="20" max="80" step="1" value="20" aria-valuetext="20% darker at the back"></div></div>
 <div class="row"><button id="play">Play</button><div><div class="row"><label for="angle">Revolution</label><output id="degrees">360°</output></div><input id="angle" type="range" min="0" max="360" value="360"></div></div></div>
@@ -372,6 +372,154 @@ function orientation(c,w,h,A,B,C,D){
  }else point(c,[0,0],'#eff6ff',3.1);
  c.restore()
 }
+// Opaque surface renderer. Use the same orthographic camera as the original
+// wireframe and a software depth buffer so this also works without WebGL.
+let filledFrame;
+function drawFilled(c,w,h,d,pairs,mid,scale,T,A,B,C,D,level){
+ if(!w||!h||!(scale>0))return;
+ const moving=drag||(playing&&T<tau-1e-8);
+ const ratio=min(moving?1:2,Math.sqrt((moving?480000:1700000)/(w*h)));
+ const key=[w,h,ratio,yaw,pitch,scale,T,shadeAmount].join(',');
+ if(filledFrame?.data===d&&filledFrame.key===key){
+  c.drawImage(filledFrame.canvas,0,0,w,h);return
+ }
+ const W=Math.round(w*ratio),H=Math.round(h*ratio);
+ let f=filledFrame;
+ if(!f||f.canvas.width!==W||f.canvas.height!==H){
+  const canvas=document.createElement('canvas');
+  canvas.width=W;canvas.height=H;
+  const ctx=canvas.getContext('2d');
+  f=filledFrame={canvas,ctx,image:ctx.createImageData(W,H),depth:new Float64Array(W*H)}
+ }
+ const pixels=f.image.data,depth=f.depth;
+ depth.fill(-Infinity);pixels.fill(0);
+ const s=scale*ratio,hor=d.axis==='x',full=T>=tau-1e-8;
+ // In camera coordinates, x is right, y is down and z is toward the eye.
+ const axial=hor?[A,D*B,C*B]:[0,-C,D];
+ function radial(co,si){
+  const z=(hor?0:B*co)+A*si;
+  return [(hor?0:A*co)-B*si,D*z-(hor?C*co:0),C*z+(hor?D*co:0)]
+ }
+ // Close a full turn using the actual inner and outer radii. This also
+ // handles regions crossing the axis, where the inner radius is zero.
+ if(full&&!d.shell)pairs=d.rows.map(q=>[[q.t,q.r],[q.t,q.R]]);
+ const radius=max(...pairs.map(p=>max(abs(p[0][1]),abs(p[1][1]))));
+ const unit=max(radius,...pairs.map(p=>max(abs(p[0][0]-mid),abs(p[1][0]-mid))))||1;
+ const size=unit*s;
+ // A single point light, fixed above and left of the object in view space.
+ const lightX=W/2-1.24*size,lightY=H/2-1.55*size,lightZ=2.35*size;
+ function triangle(a,b,e){
+  const x0=a[0],y0=a[1],x1=b[0]-x0,y1=b[1]-y0,x2=e[0]-x0,y2=e[1]-y0;
+  const det=x1*y2-y1*x2;
+  if(abs(det)<1e-10)return;
+  const left=max(0,Math.ceil(min(x0,b[0],e[0])-.5)),right=min(W-1,Math.floor(max(x0,b[0],e[0])-.5));
+  const top=max(0,Math.ceil(min(y0,b[1],e[1])-.5)),bot=min(H-1,Math.floor(max(y0,b[1],e[1])-.5));
+  if(right<left||bot<top)return;
+  const ux=y2/det,uy=-x2/det,vx=-y1/det,vy=x1/det;
+  const z0=a[2],z1=b[2]-z0,z2=e[2]-z0;
+  for(let y=top;y<=bot;y++){
+   let u=(left+.5-x0)*ux+(y+.5-y0)*uy,v=(left+.5-x0)*vx+(y+.5-y0)*vy;
+   // Clip wide triangles to their actual span on this scanline. This is
+   // especially important for end caps, which converge at the axis.
+   let first=left,last=right;
+   if(right-left>10){
+    if(ux>0)first=max(first,left+Math.ceil((-1e-8-u)/ux));
+    if(ux<0)last=min(last,left+Math.floor((-1e-8-u)/ux));
+    if(vx>0)first=max(first,left+Math.ceil((-1e-8-v)/vx));
+    if(vx<0)last=min(last,left+Math.floor((-1e-8-v)/vx));
+    if(ux+vx<0)first=max(first,left+Math.ceil((1.00000001-u-v)/(ux+vx)));
+    if(ux+vx>0)last=min(last,left+Math.floor((1.00000001-u-v)/(ux+vx)));
+    u+=(first-left)*ux;v+=(first-left)*vx
+   }
+   for(let x=first,i=y*W+first;x<=last;x++,i++,u+=ux,v+=vx){
+    if(u< -1e-8||v< -1e-8||u+v>1.00000001)continue;
+    const z=z0+u*z1+v*z2;
+    if(z<=depth[i])continue;
+    depth[i]=z;
+    // Phong shading: interpolate the normal, then normalize and light
+    // at the visible fragment. The inside wall faces into the opening.
+    const t=1-u-v;
+    let nx=t*a[3]+u*b[3]+v*e[3],ny=t*a[4]+u*b[4]+v*e[4],nz=t*a[5]+u*b[5]+v*e[5];
+    const inv=(nz<0?-1:1)/Math.sqrt(nx*nx+ny*ny+nz*nz||1);
+    nx*=inv;ny*=inv;nz*=inv;
+    const lx=lightX-x-.5,ly=lightY-y-.5,lz=lightZ-z*s;
+    const il=1/Math.sqrt(lx*lx+ly*ly+lz*lz);
+    const diffuse=max(0,(nx*lx+ny*ly+nz*lz)*il);
+    const reflect=2*diffuse*nz-lz*il;
+    const r2=max(0,reflect)**2,r4=r2*r2,r8=r4*r4,r16=r8*r8;
+    const spec=r16*r16*r4*185;
+    const cue=1-shadeAmount*(1-level(z)),j=i*4;
+    pixels[j]=(20+55*diffuse+spec)*cue;
+    pixels[j+1]=(60+117*diffuse+spec)*cue;
+    pixels[j+2]=(118+136*diffuse+spec)*cue;
+    pixels[j+3]=255
+   }
+  }
+ }
+ function quad(a,b,e,g){triangle(a,b,e);triangle(a,e,g)}
+ function vertex(p,r,n){
+  const u=p[0]-mid,b=p[1];
+  return [W/2+s*(u*axial[0]+b*r[0]),H/2+s*(u*axial[1]+b*r[1]),
+    u*axial[2]+b*r[2],n[0],n[1],n[2]]
+ }
+ // Independent wall and cap normals keep each rim sharp. Discard nearly
+ // collinear samples for drawing only, keeping the original curve tangents.
+ function sweep(curve){
+  const last=curve.length-1;
+  if(!T||curve.every(p=>p[1]===0))return;
+  const keep=[0];
+  function simplify(i,j){
+   const [u,b]=curve[i],du=curve[j][0]-u,db=curve[j][1]-b;
+   let error=.12/s*Math.hypot(du,db),split=0;
+   for(let k=i+1;k<j;k++){
+    const dist=abs((curve[k][0]-u)*db-(curve[k][1]-b)*du);
+    if(dist>error){error=dist;split=k}
+   }
+   if(split){simplify(i,split);simplify(split,j)}else keep.push(j)
+  }
+  simplify(0,last);
+  const profile=keep.map(i=>{
+   const a=curve[max(0,i-1)],b=curve[min(last,i+1)];
+   let du=b[0]-a[0],db=b[1]-a[1];
+   if(curve[i][1]===0&&abs(db)>5*abs(du))du=0;
+   const len=Math.hypot(du,db)||1;
+   return [curve[i],-db/len,du/len]
+  });
+  function ring(r){
+   return profile.map(([p,na,nr])=>vertex(p,r,[na*axial[0]+nr*r[0],
+    na*axial[1]+nr*r[1],na*axial[2]+nr*r[2]]))
+  }
+  let prev=ring(directions[0]);
+  for(let j=1;j<directions.length;j++){
+   const next=ring(directions[j]);
+   for(let i=1;i<next.length;i++)quad(prev[i-1],prev[i],next[i],next[i-1]);
+   prev=next
+  }
+ }
+ const count=max(1,Math.ceil(T*clamp(Math.sqrt(radius*s/.7),28,90)));
+ const directions=Array.from({length:count+1},(_,i)=>{
+  const t=full&&i===count?0:T*i/count;return radial(Math.cos(t),Math.sin(t))
+ });
+ sweep(pairs.map(p=>p[0]));sweep(pairs.map(p=>p[1]));
+ for(const [a,b] of [pairs[0],pairs.at(-1)]){
+  if(a[1]*b[1]<0){
+   const center=[a[0],0];sweep([a,center]);sweep([center,b])
+  }else sweep([a,b])
+ }
+ // In a partial turn, close the exposed radial cuts with flat faces.
+ function cut(t){
+  const r=radial(Math.cos(t),Math.sin(t)),n=radial(-Math.sin(t),Math.cos(t));
+  let prev;
+  for(const pair of pairs){
+   const next=pair.map(p=>vertex(p,r,n));
+   if(prev)quad(prev[0],prev[1],next[1],next[0]);
+   prev=next
+  }
+ }
+ if(!full){cut(0);if(T)cut(T)}
+ f.ctx.putImageData(f.image,0,0);f.data=d;f.key=key;
+ c.drawImage(f.canvas,0,0,w,h)
+}
 function model(d,z){
  let [c,w,h]=setup($('model'));
  if(!d){text(c,w/2,h/2,'Check the equation inputs','#bfd6f4',16);return}
@@ -393,6 +541,10 @@ function model(d,z){
  let steps=max(1,Math.ceil(T*16)),circle=(u,b)=>Array.from({length:steps+1},(_,i)=>P(u,b,T*i/steps));
  const pairs=one?[ends(z)]:rows.map(ends);
  const level=depthSpan(pairs.map(pair=>pair.map(([u,b])=>[u-mid,b])),hor,A,B,C,D,T);
+ if(scope==='filled'){
+  drawFilled(c,w,h,d,pairs,mid,scale,T,A,B,C,D,level);
+  orientation(c,w,h,A,B,C,D);return
+ }
  function tint(hex,points){
   let back=points[0],front=back;
   for(let p of points){if(p[2]<back[2])back=p;if(p[2]>front[2])front=p}
@@ -517,6 +669,7 @@ function sync(){
  $('curvehelp').textContent=direct?(shell?'Enter height, then the starting '+axis+' coordinate. Leave r blank for automatic distance.':method==='disk'?'The inner radius is fixed at zero.':'Enter distances with R ≥ r ≥ 0.'):'Enter functions of '+v+' in either order.';
  $('direction').textContent=(v==='x'?'Vertical':'Horizontal')+' slices are '+(shell?'parallel':'perpendicular')+' to the rotation axis. Integrate with respect to '+v+'.';
  $('solidkey').hidden=scope==='one';
+ $('kind').hidden=$('axiskey').hidden=scope==='filled';
 }
 function warn(message,fix){
  let n=$('notice');n.replaceChildren();n.hidden=!message;if(!message)return;n.textContent=message;
@@ -635,7 +788,7 @@ $('shading').oninput=e=>{setShading(+e.target.value);render()};
 $('position').oninput=render;$('angle').oninput=()=>{stop();render()};
 function stop(){playing=false;cancelAnimationFrame(frame);$('play').textContent='Play'}
 $('play').onclick=()=>{
- if(playing)return stop();
+ if(playing){stop();if(scope==='filled')render();return}
  playing=true;$('play').textContent='Pause';let start=performance.now()-(+$('angle').value===360?0:+$('angle').value/.072);
  function step(t){let n=clamp((t-start)*.072,0,360);$('angle').value=n;render();if(n>=360)stop();else frame=requestAnimationFrame(step)}
  frame=requestAnimationFrame(step)
@@ -647,7 +800,7 @@ canvas.onwheel=e=>{e.preventDefault();magnify(Math.exp(-e.deltaY*.0015))};
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch]};
 function orient(y,p){yaw=y;pitch=clamp(p,-PI/2,PI/2);view='3d';press('camera',view);render()}
 canvas.onpointermove=e=>{if(drag)orient(drag[2]-(e.clientX-drag[0])*.01,drag[3]+(e.clientY-drag[1])*.01)};
-canvas.onlostpointercapture=()=>drag=null;
+canvas.onlostpointercapture=()=>{drag=null;if(scope==='filled')render()};
 canvas.onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();orient(yaw+.1*((e.key==='ArrowLeft')-(e.key==='ArrowRight')),pitch+.1*((e.key==='ArrowDown')-(e.key==='ArrowUp')))}};
 const plot=$('graph');
 function refreshPlot(){
