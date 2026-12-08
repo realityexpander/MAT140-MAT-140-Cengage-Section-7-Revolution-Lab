@@ -15,10 +15,54 @@
 .slice-controls{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px;align-items:end;container-type:inline-size}
 .slice-controls .row{gap:5px}
 @container (max-width:470px){.slice-controls .row{flex-direction:column;align-items:flex-start;gap:0}.slice-controls label{font-size:13px}}
+
+/* The page palette is separate from the 3D stage and its lighting. */
+header .tools{margin-left:auto;flex-shrink:0}
+#theme{position:relative;display:flex;align-items:center;justify-content:space-between;flex:none;width:70px;height:36px;padding:0 9px;border-radius:20px;background:#dce7f4;color:#506782}
+#theme:before{content:"";position:absolute;width:28px;height:28px;left:3px;top:3px;border-radius:50%;background:white;box-shadow:0 1px 4px #11294a33}
+#theme svg{width:16px;height:16px;position:relative}
+#theme[aria-checked=false] .sun{color:#164e98}
+#theme[aria-checked=true]{background:#20354e;border-color:#496581;color:#a5bad4}
+#theme[aria-checked=true]:before{transform:translateX(34px);background:#375c87}
+#theme[aria-checked=true] .moon{color:#ffe288}
+#theme:hover{border-color:#549af2}
+@media(prefers-reduced-motion:no-preference){#theme:before{transition:transform .16s ease}}
+@media(max-width:995px){
+ header{display:grid;grid-template-columns:minmax(0,1fr) auto}
+ header .tools{grid-column:1/-1;grid-row:2;margin-left:0}
+ #theme{grid-column:2;grid-row:1}
+ .brand svg{flex-shrink:0}
+}
+.hint{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px 16px}
+.hint label{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:550;color:#e0edff;cursor:pointer}
+#showLabels{width:15px;height:15px;margin:0;accent-color:#ffcf3a;cursor:pointer}
+.hint label:has(input:disabled){color:#98abc5;cursor:default}
+#showLabels:disabled{cursor:default}
+.dark{color-scheme:dark;background:#0b1422}
+.dark body{background:#0b1422;color:#e6effb;--line:#2e435e;--muted:#b0c4dd;--b:#78b7ff}
+.dark .panel,.dark dialog{background:#142339}
+.dark .brand small,.dark .entry span,.dark .smallbtn,.dark .value strong,.dark code,.dark footer a{color:#8dc3ff}
+.dark :is(.tools,.panel,dialog,.warn) button,.dark select,.dark input[type=text],.dark .entry{background-color:#0d1a2c;border-color:#425974}
+.dark select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10'%3E%3Cpath fill='none' stroke='%23c6dcf8' stroke-width='2' d='M2 2l5 5 5-5'/%3E%3C/svg%3E")}
+.dark .entry,.dark .panel .tabs{background:#203652}
+.dark .panel .tabs button{background:transparent;color:#cadaee}
+.dark .panel .tabs button[aria-pressed=true]{background:#8ac1ff;color:#0b2341}
+.dark .panel .tabs button:hover:not([aria-pressed=true]){background:#304e72}
+.dark :is(.tools,.panel,dialog,.warn) button:hover,.dark select:hover{border-color:#78b7ff}
+.dark .metric b,.dark .plothelp,.dark .zoomread{color:#bbd0e9}
+.dark .metric:first-child{border-color:#68afff}
+.dark .callout{background:#1c3656;color:#cee4ff}
+.dark .warn{background:#392e15;color:#ffe5a1;border-color:#a78638}
+.dark .warn button{color:#e6effb}
+.dark #graph{background:#0e1c30;border-color:var(--line)}
 </style></head>
 <body><main>
 <header><div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#0b284b"/><g fill="none" stroke-width="2.6" transform="rotate(-24 24 24)"><ellipse cx="17" cy="24" rx="9" ry="16" stroke="#67b7ff"/><ellipse cx="24" cy="24" rx="9" ry="16" stroke="#ffd043"/><ellipse cx="31" cy="24" rx="9" ry="16" stroke="#67b7ff"/></g></svg><div><small>MAT 140 &nbsp; / &nbsp; CALCULUS I - Cengage Section 7 - Midlands Technical College</small><h1>Revolution Lab</h1></div></div>
-<div class="tools"><select id="examples" aria-label="Load an example"><option value="" disabled>Load example</option><option value="0">Original · Triangle</option><option value="1">Disk · Square root</option><option value="2">Shell · Parabola</option><option value="3">Washer · Two curves</option><option value="4">Shell · Offset axis</option><option value="5">Disk · Sphere</option><option value="custom" hidden>Custom problem</option></select><button id="help">Input guide</button><button id="reset">Reset</button></div></header>
+<div class="tools"><select id="examples" aria-label="Load an example"><option value="" disabled>Load example</option><option value="0">Original · Triangle</option><option value="1">Disk · Square root</option><option value="2">Shell · Parabola</option><option value="3">Washer · Two curves</option><option value="4">Shell · Offset axis</option><option value="5">Disk · Sphere</option><option value="custom" hidden>Custom problem</option></select><button id="help">Input guide</button><button id="reset">Reset</button></div>
+<button type="button" id="theme" role="switch" aria-checked="false" aria-label="Dark mode" title="Switch to dark mode">
+<svg class="sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1m0-15.6-2.1 2.1M6.3 17.7l-2.1 2.1"/></svg>
+<svg class="moon" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 14.1A10 10 0 0 1 9.9 2.4 10 10 0 1 0 21.6 14.1Z"/></svg>
+</button></header>
 <div id="notice" class="warn" role="status" hidden></div>
 <div class="grid">
 <section class="panel setup">
@@ -41,7 +85,7 @@
 <section class="stage">
 <nav><div class="tabs" id="scope" role="group" aria-label="3D display mode"><button data-v="all">Wireframe</button><button data-v="filled">Filled</button><button data-v="one">Slice</button></div><div class="tabs" id="camera"><button data-v="3d">3D</button><button data-v="end">End view</button><button data-v="side">Side view</button></div></nav>
 <div class="scene" id="scene"><canvas id="model" aria-label="Interactive solid of revolution. Drag or use the arrow keys to rotate. The X, Y and Z arrows show the viewing orientation." tabindex="0"></canvas><div class="zoom"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button></div></div>
-<div class="legend"><span id="kind">Washer</span><span id="solidkey">Solid</span><span id="axiskey">Rotation axis</span></div><div class="hint">Drag to rotate · Scroll to zoom</div>
+<div class="legend"><span id="kind">Washer</span><span id="solidkey">Solid</span><span id="axiskey">Rotation axis</span></div><div class="hint"><span>Drag to rotate · Scroll to zoom</span><label><input type="checkbox" id="showLabels" checked>Show labels</label></div>
 <div class="sliders"><div class="slice-controls"><div><div class="row"><label for="position">Slice position</label><output id="pos"></output></div><input id="position" type="range" min="0" max="1000" value="500"></div>
 <div><div class="row"><label for="shading">Depth shading</label><output id="shadePct" for="shading">20%</output></div><input id="shading" type="range" min="20" max="80" step="1" value="20" aria-valuetext="20% darker at the back"></div></div>
 <div class="row"><button id="play">Play</button><div><div class="row"><label for="angle">Revolution</label><output id="degrees">360°</output></div><input id="angle" type="range" min="0" max="360" value="360"></div></div></div>
@@ -234,7 +278,9 @@ function ticks2d(low,high,scale,spacing){
 function graph(d,z){
  let [c,w,h]=setup($('graph'));graphT=null;
  if(!d)return;
- let {lo,hi,k,v,axis,rows,shell}=d,vert=v==='x',hor=axis==='x',blue='#0a56ae',dark='#122e52';
+ let {lo,hi,k,v,axis,rows,shell}=d,vert=v==='x',hor=axis==='x',night=document.documentElement.classList.contains('dark');
+ const blue=night?'#79baff':'#0a56ae',dark=night?'#e1efff':'#122e52';
+ const grid=night?'#2c4059':'#dce5f0',axisInk=night?'#8099b7':'#7c91aa',tick=night?'#bfd2e9':'#506581';
  let a=min(...rows.map(q=>q.l)),b=max(...rows.map(q=>q.u));
  let x0=vert?lo:a,x1=vert?hi:b,y0=vert?a:lo,y1=vert?b:hi;
  if(hor){y0=min(k,y0);y1=max(k,y1)}else{x0=min(x0,k);x1=max(x1,k)}
@@ -253,13 +299,13 @@ function graph(d,z){
  let lastTick=-Infinity;
  for(let x of xs){
   let px=P(x,0)[0],label=num(x),tw=c.measureText(label).width;
-  path(c,[[px,top],[px,bottom]],x===0?'#7c91aa':'#dce5f0',x===0?1.6:1);
-  if(px-tw/2>lastTick+4&&px+tw/2<w-19){text(c,px,h-11,label,'#506581',11);lastTick=px+tw/2}
+  path(c,[[px,top],[px,bottom]],x===0?axisInk:grid,x===0?1.6:1);
+  if(px-tw/2>lastTick+4&&px+tw/2<w-19){text(c,px,h-11,label,tick,11);lastTick=px+tw/2}
  }
  for(let y of ys){
   let py=P(0,y)[1];
-  path(c,[[left,py],[right,py]],y===0?'#7c91aa':'#dce5f0',y===0?1.6:1);
-  c.fillStyle='#506581';c.textAlign='right';c.font='600 11px system-ui';c.textBaseline='middle';c.fillText(num(y),left-5,py,left-7)
+  path(c,[[left,py],[right,py]],y===0?axisInk:grid,y===0?1.6:1);
+  c.fillStyle=tick;c.textAlign='right';c.font='600 11px system-ui';c.textBaseline='middle';c.fillText(num(y),left-5,py,left-7)
  }
  text(c,w-10,h-11,'x',dark,13);text(c,left-10,10,'y',dark,13);
  c.save();c.beginPath();c.rect(left,top,right-left,bottom-top);c.clip();
@@ -271,7 +317,7 @@ function graph(d,z){
    try{shown=Array.from({length:181},(_,i)=>d.sample(i===180?finish:start+(finish-start)*i/180))}catch{shown=rows}
   }
   let upper=shown.map(q=>Q(q.t,q.u)),lower=shown.map(q=>Q(q.t,q.l)).reverse();
-  path(c,[...upper,...lower,upper[0]],null,0,'#85c1ff9c');
+  path(c,[...upper,...lower,upper[0]],null,0,night?'#439cff77':'#85c1ff9c');
   path(c,upper,blue,2);path(c,lower,blue,2);
   if(start===lo)path(c,[upper[0],lower.at(-1)],blue,2);
   if(finish===hi)path(c,[upper.at(-1),lower[0]],blue,2)
@@ -280,13 +326,13 @@ function graph(d,z){
  let axisIn=hor?p>=top&&p<=bottom:p>=left&&p<=right;
  if(axisIn)path(c,hor?[[left,p],[right,p]]:[[p,top],[p,bottom]],dark,2,'',[6,5]);
  let first=Q(z.t,z.l),last=Q(z.t,z.u),near=shell?Q(z.t,(z.l+z.u)/2):Q(z.t,clamp(k,z.l,z.u)),center=shell?Q(k,(z.l+z.u)/2):Q(z.t,k);
- path(c,[first,last],dark,8);path(c,[first,last],'#ffce30',5);point(c,center,dark,3);
+ path(c,[first,last],night?'#09172b':dark,8);path(c,[first,last],'#ffce30',5);point(c,center,dark,3);
  path(c,[center,near],dark,2,'',[3,3]);
  if(Math.hypot(near[0]-center[0],near[1]-center[1])>24)text(c,(near[0]+center[0])/2+(hor?10:0),(near[1]+center[1])/2+(hor?0:-10),'r',dark,15);
  c.restore();
  if(axisIn){
   let [X,Y]=hor?[w-44,p<bottom-31&&p>cy?p+15:p-14]:[max(left+21,p),13];
-  tag(c,X,Y,d.dep+' = '+num(k),dark,'#e3efff',w,h)
+  tag(c,X,Y,d.dep+' = '+num(k),dark,night?'#28486e':'#e3efff',w,h)
  }
 }
 let yaw=-.76,pitch=.29,zoom=1,scope='all',view='3d';
@@ -633,9 +679,11 @@ function model(d,z){
  if(shell&&T>0)for(let i=1;i<20;i++)line([P(...e1,T*i/20),P(...e2,T*i/20)],'#ffe78d70',1);
  line([P(...e1,0),P(...e2,0)],yellow,4.5);
  line([center,near],white,2.3,'',[4,4]);point(c,center,white,4);point(c,near,depthColor(yellow,level(near[2])),3);
- let dx=near[0]-center[0],dy=near[1]-center[1];
- if(Math.hypot(dx,dy)>24)tag(c,center[0]+dx/2+(abs(dy)>abs(dx)?37:0),center[1]+dy/2+(abs(dy)>abs(dx)?0:-18),'r = '+num(z.r),white,'#071b36ee',w,h);
- tag(c,center[0]+(hor?0:-39),center[1]+(hor?(dy<0?23:-23):0),d.dep+' = '+num(k),white,'#071b36e8',w,h);
+ if($('showLabels').checked){
+  let dx=near[0]-center[0],dy=near[1]-center[1];
+  if(Math.hypot(dx,dy)>24)tag(c,center[0]+dx/2+(abs(dy)>abs(dx)?37:0),center[1]+dy/2+(abs(dy)>abs(dx)?0:-18),'r = '+num(z.r),white,'#071b36ee',w,h);
+  tag(c,center[0]+(hor?0:-39),center[1]+(hor?(dy<0?23:-23):0),d.dep+' = '+num(k),white,'#071b36e8',w,h);
+ }
  orientation(c,w,h,A,B,C,D)
 }
 // Each preset includes the same region written with vertical and horizontal slices.
@@ -670,6 +718,8 @@ function sync(){
  $('direction').textContent=(v==='x'?'Vertical':'Horizontal')+' slices are '+(shell?'parallel':'perpendicular')+' to the rotation axis. Integrate with respect to '+v+'.';
  $('solidkey').hidden=scope==='one';
  $('kind').hidden=$('axiskey').hidden=scope==='filled';
+ $('showLabels').disabled=scope==='filled';
+ $('showLabels').parentElement.title=scope==='filled'?'Labels are available in Wireframe and Slice':'Show radius and rotation-axis labels';
 }
 function warn(message,fix){
  let n=$('notice');n.replaceChildren();n.hidden=!message;if(!message)return;n.textContent=message;
@@ -785,6 +835,13 @@ function setShading(percent){
  $('shading').setAttribute('aria-valuetext',percent+'% darker at the back')
 }
 $('shading').oninput=e=>{setShading(+e.target.value);render()};
+$('showLabels').onchange=render;
+$('theme').onclick=()=>{
+ const night=document.documentElement.classList.toggle('dark');
+ $('theme').setAttribute('aria-checked',String(night));
+ $('theme').title=night?'Switch to light mode':'Switch to dark mode';
+ refreshPlot()
+};
 $('position').oninput=render;$('angle').oninput=()=>{stop();render()};
 function stop(){playing=false;cancelAnimationFrame(frame);$('play').textContent='Play'}
 $('play').onclick=()=>{
